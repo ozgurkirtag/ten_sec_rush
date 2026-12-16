@@ -13,7 +13,7 @@ on:
         default: 14
 permissions:
   contents: read
-concurrency: rush-android
+concurrency: ${{ inputs.mode == 'production-candidate' && 'rush-candidate' || 'rush-android' }}
 jobs:
   build:
     if: github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush'
