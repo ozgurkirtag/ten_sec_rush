@@ -1,11 +1,6 @@
 name: Android Release Build
 on:
   workflow_dispatch:
-    inputs:
-      internal:
-        description: Upload to internal testing only
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency: rush-android
@@ -48,13 +43,3 @@ jobs:
           name: rush-2-signed
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-      - name: Internal only
-        if: inputs.internal
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.kirtagapps.tensecrush
-          releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          track: internal
-          status: completed
-          changesNotSentForReview: true
