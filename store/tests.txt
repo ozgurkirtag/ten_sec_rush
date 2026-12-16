@@ -1,0 +1,16 @@
+00:00 +0: loading /workspace/game/test/screens_test.dart
+00:00 +0: /workspace/game/test/screens_test.dart: full session en
+00:02 +1: /workspace/game/test/screens_test.dart: full session tr
+00:03 +2: loading /workspace/game/test/progress_test.dart
+00:03 +2: /workspace/game/test/progress_test.dart: daily paid once, record retained and legacy intact
+00:05 +3: /workspace/game/test/progress_test.dart: same Rush sequence for a friend and cancellation in background
+00:05 +4: /workspace/game/test/progress_test.dart: compact portrait and tablet boards
+00:06 +5: loading /workspace/game/test/engine_test.dart
+00:06 +5: /workspace/game/test/engine_test.dart: deadline and combo
+00:06 +6: /workspace/game/test/engine_test.dart: reaction
+00:06 +7: /workspace/game/test/engine_test.dart: memory preview and order
+00:06 +8: /workspace/game/test/engine_test.dart: orbit
+00:06 +9: /workspace/game/test/engine_test.dart: ad caps
+00:06 +10: /workspace/game/test/engine_test.dart: 100000 randomized inputs
+100000 inputs: 106 ms
+00:07 +11: All tests passed!

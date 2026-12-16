@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="500">
+<defs>
+<radialGradient id="h"><stop stop-color="#174361"/><stop offset="1" stop-color="#090d21"/></radialGradient>
+<linearGradient id="g"><stop stop-color="#50ffd5"/><stop offset="1" stop-color="#58caff"/></linearGradient>
+</defs>
+<rect width="1024" height="500" fill="#090d21"/>
+<circle cx="771" cy="250" r="410" fill="url(#h)"/>
+<g fill="none" stroke="#58caff" opacity=".3">
+<circle cx="765" cy="250" r="218"/><circle cx="765" cy="250" r="233"/><circle cx="765" cy="250" r="255"/>
+</g>
+<g transform="translate(580 65) scale(.72)">
+<g fill="none" stroke-linecap="round" stroke-width="32">
+<path d="M 107,171 A 177,177 0 0 1 290,83" stroke="#50ffd5"/>
+<path d="M 392,145 A 177,177 0 0 1 268,433" stroke="#58caff"/>
+<path d="M 162,406 Q 127,387 104,350" stroke="#ad92ff"/>
+<path d="M 54,232 H 146 M 74,290 H 117" stroke="#50ffd5"/>
+</g>
+<path fill="#50ffd5" d="M 264 133 L 351 119 L 285 223 L 366 223 L 187 408 L 231 279 L 155 279 Z"/>
+<path fill="#ffffff" d="M 264 133 L 351 119 L 155 279 Z"/>
+</g>
+<g transform="translate(106 0) skewX(-10)" font-family="DejaVu Sans" font-weight="bold">
+<text x="0" y="196" font-size="106" fill="white" letter-spacing="-6">10 SEC</text>
+<text x="0" y="338" font-size="166" fill="url(#g)" letter-spacing="-10">RUSH</text>
+<path d="M10 379H431" stroke="#ad92ff" stroke-width="9"/>
+</g>
+</svg>
