@@ -1,7 +1,4 @@
-import 'dart:io';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,18 +13,12 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     await prefs.setBool('tr', false);
-    final key = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: key, child: Rush(prefs)));
+    await tester.pumpWidget(Rush(prefs));
     final state = tester.state<RushState>(find.byType(Rush));
     Future<void> capture(String name) async {
-      final boundary =
-          key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 2);
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      await File(
-        '${Directory.systemTemp.path}/rush-$name.png',
-      ).writeAsBytes(bytes!.buffer.asUint8List());
-      image.dispose();
+      await tester.pump(const Duration(milliseconds: 150));
+      debugPrint('RUSH_SCREEN $name');
+      await tester.pump(const Duration(milliseconds: 1600));
     }
 
     await tester.tap(find.byType(FilledButton).first);

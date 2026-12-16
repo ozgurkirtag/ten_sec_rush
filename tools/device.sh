@@ -1,11 +1,13 @@
-set -eu
+set -euo pipefail
 mkdir -p device
-app=com.kirtagapps.tensecrush
-collect() {
-  adb exec-out screencap -p >device/last.png
-  for f in $(adb shell run-as "$app" ls cache | tr -d '\r' | grep '^rush-.*png$'); do
-    adb exec-out run-as "$app" cat "cache/$f" >"device/$f"
-  done
-}
-trap collect EXIT
-flutter test integration_test/device_test.dart -d emulator-5554 --reporter expanded --no-pub
+# Capture from the emulator before Flutter removes the integration app.
+flutter test integration_test/device_test.dart -d emulator-5554 --reporter expanded --no-pub 2>&1 |
+while IFS= read -r line; do
+  printf '%s\n' "$line"
+  if [[ "$line" =~ RUSH_SCREEN[[:space:]]([a-z-]+) ]]; then
+    adb exec-out screencap -p >"device/rush-${BASH_REMATCH[1]}.png"
+  fi
+done
+for scene in home pulse match math orbit memory result-{pulse,match,math,orbit,memory}; do
+  test -s "device/rush-$scene.png"
+done
