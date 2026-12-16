@@ -1,0 +1,38 @@
+name: Review Android screens
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful Android gameplay run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[.path,.head_branch,.event,.conclusion]|join(" ")' | grep -Fx '.github/workflows/emulator.yml main workflow_dispatch success'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          name: android-screens
+          path: screens
+      - run: |
+          ls -lh screens
+          sudo apt-get install -y imagemagick >/dev/null
+          montage screens/rush-{home,pulse,match,math,orbit,memory}.png -tile 3x2 -geometry 190x420+3+3 -background '#090d21' -quality 82 review.jpg
+          montage screens/rush-result-*.png -tile 5x1 -geometry 148x325+2+2 -background '#090d21' -quality 80 results.jpg
+          for f in review.jpg results.jpg; do
+            echo "BEGIN-$f"
+            base64 -w 1024 "$f"
+            echo "END-$f"
+          done

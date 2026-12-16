@@ -39,3 +39,22 @@ Saklama belgesi olmadan geçici işleme muafiyeti seçmeyin. Kullanıcı tanıml
 ## Resmi kaynaklar
 
 [SDK veri bildirimi](https://developers.google.com/admob/android/privacy/play-data-disclosure) · [UMP](https://developers.google.com/admob/flutter/privacy) · [ABD eyaletleri ve GPP](https://developers.google.com/admob/flutter/privacy/us-states) · [Google Play izin politikası](https://support.google.com/googleplay/android-developer/answer/9888170?hl=en) · [Hedef API](https://developer.android.com/google/play/requirements/target-sdk)
+
+## 2.0.0 paket kontrolü
+
+GitHub Actions iki imzalı AAB'nin temel manifestini ve birleştirilmiş Android manifestini kontrol etti. Her iki pakette hedef API 36. Android konum izinleri yok. Gözlenen izinler aşağıdadır.
+
+- INTERNET, ACCESS_NETWORK_STATE
+- com.google.android.gms.permission.AD_ID
+- ACCESS_ADSERVICES_AD_ID, ACCESS_ADSERVICES_ATTRIBUTION, ACCESS_ADSERVICES_TOPICS
+- FOREGROUND_SERVICE ve WAKE_LOCK
+- com.kirtagapps.tensecrush.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+
+**Reklam kimliği beyanı için öneri** reklamlı dağıtımda evet. Google reklam SDK'sı üzerinden reklam, ölçüm ve dolandırıcılık önleme amaçlarını AdMob yapılandırmasıyla eşleştirin. İznin bulunması tek başına tüm API'lerin kullanıldığını kanıtlamaz. Oyun kendi arka plan servisini başlatmıyor. FOREGROUND_SERVICE ile ilgili bir Console istemi çıkarsa SDK'nın manifest katkısını ve etkin servis türünü kontrol edin. Konum hizmeti beyan etmeyin.
+
+| Paket | Reklam | SHA-256 |
+| --- | --- | --- |
+| [Dahili 35](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/49832140391/artifacts/17017711132) | Kapalı | `42a1cf3feeebef35a42724e17624f1d0727e5a1e030d92e1aaee59983578c500` |
+| [Üretim adayı 36](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/49832255571/artifacts/17017510812) | Gerçek kimliklerin varlığı arm64 ikili dosyasında doğrulandı | `55805e8354a61b2dc6f41ad1e3fce578c6f6834352f508b5748e5b7fa4c16df8` |
+
+Üretim adayı cihaza yüklenmedi. Gerçek reklam isteği gönderilmedi. Üretim için ayrıca onay gerekir.
