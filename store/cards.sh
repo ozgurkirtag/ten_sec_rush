@@ -1,7 +1,7 @@
 set -e
 export HOME=/tmp
 for lang in en tr; do
-for key in home match result; do
+for key in home match result math pulse orbit memory; do
 case $lang-$key in
 en-home) title="Three games. One Rush." ; sub="30 seconds of play" ;;
 tr-home) title="Üç oyun. Tek Rush." ; sub="30 saniyelik yarış" ;;
@@ -9,6 +9,14 @@ en-match) title="Spot the twin." ; sub="Match the symbol in 10 seconds" ;;
 tr-match) title="İkizini bul." ; sub="10 saniyede simgeleri eşleştir" ;;
 en-result) title="Your friend’s turn." ; sub="Pass the phone and compare scores" ;;
 tr-result) title="Sıra arkadaşında." ; sub="Telefonu ver, skorları karşılaştır" ;;
+en-math) title="Quick addition." ; sub="Keep your combo going" ;;
+tr-math) title="Hızlı topla." ; sub="Doğru yanıtlarla seriyi sürdür" ;;
+en-pulse) title="Wait for the flash." ; sub="Tap as soon as the bolt appears" ;;
+tr-pulse) title="Şimşeği bekle." ; sub="Görünür görünmez dokun" ;;
+en-orbit) title="Time your tap." ; sub="Catch the line inside the blue zone" ;;
+tr-orbit) title="Anı yakala." ; sub="Çizgi mavi alandayken dokun" ;;
+en-memory) title="Remember the lights." ; sub="Repeat the pattern in order" ;;
+tr-memory) title="Işıkları hatırla." ; sub="Yanan yerlere sırayla dokun" ;;
 esac
 cat >/tmp/card.svg <<SVG
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920">
