@@ -26,6 +26,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(engine.dartExecutor.binaryMessenger,"rush/audio").setMethodCallHandler { call, result ->
             when(call.method) {
                 "tone" -> sounds[call.arguments as Int].apply { stop(); reloadStaticData(); play() }
+                "privacy" -> {
+                    val page = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://ozgurkirtag.github.io/10-sec-rush/"))
+                    try { startActivity(page) } catch (_: android.content.ActivityNotFoundException) {
+                        android.widget.Toast.makeText(this, page.dataString, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
                 "share" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                     type="text/plain"
                     putExtra(Intent.EXTRA_TEXT,call.arguments as String)

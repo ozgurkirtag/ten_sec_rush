@@ -10,16 +10,25 @@ class BreakAds {
   BannerAd? banner;
   InterstitialAd? full;
   late VoidCallback refresh;
-  void start(VoidCallback update) {
+  bool pending = false;
+  int loadedAt = 0;
+  void onHome() {
+    if (!pending || closed) return;
+    pending = false;
+    ConsentForm.loadAndShowConsentFormIfRequired((error) {
+      if (error == null && !closed) load();
+    });
+  }
+
+  void start(VoidCallback update, bool Function() home) {
     refresh = update;
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android || !live)
       return;
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
       () {
-        ConsentForm.loadAndShowConsentFormIfRequired((error) {
-          if (error == null) load();
-        });
+        pending = true;
+        if (home()) onHome();
       },
       (_) {},
     );
@@ -73,6 +82,7 @@ class BreakAds {
             ad.dispose();
             return;
           }
+          loadedAt = clock.elapsed.inSeconds;
           full = ad;
           void end(InterstitialAd a) {
             a.dispose();
@@ -93,6 +103,11 @@ class BreakAds {
     final ad = full;
     if (ad == null || !eligible(clock.elapsed.inSeconds)) return;
     full = null;
+    if (clock.elapsed.inSeconds - loadedAt >= 3000) {
+      ad.dispose();
+      preload(generation);
+      return;
+    }
     rounds = 0;
     clock.reset();
     ad.show();

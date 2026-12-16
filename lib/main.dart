@@ -96,7 +96,7 @@ class RushState extends State<Rush>
         setState(() {});
       }
     });
-    if (page == 'home') ads.start(refresh);
+    if (page == 'home') ads.start(refresh, () => page == 'home');
   }
 
   void refresh() {
@@ -122,6 +122,7 @@ class RushState extends State<Rush>
   void go(String s) {
     ticker.stop();
     setState(() => page = s);
+    if (s == 'home') ads.onHome();
   }
 
   void play(Mode m, {int challenge = 0}) {
@@ -553,6 +554,11 @@ class RushState extends State<Rush>
           refresh();
         },
       ),
+    if (defaultTargetPlatform == TargetPlatform.android)
+      TextButton(
+        onPressed: () => native.invokeMethod<void>('privacy'),
+        child: Text(t('Gizlilik politikası', 'Privacy policy')),
+      ),
     if (ads.privacy)
       TextButton(
         onPressed: ads.options,
@@ -678,7 +684,7 @@ class RushState extends State<Rush>
     button(t('Başla', 'Get started'), () {
       p.setBool('intro', true);
       go('home');
-      ads.start(refresh);
+      ads.start(refresh, () => page == 'home');
     }),
     TextButton(
       onPressed: () {
