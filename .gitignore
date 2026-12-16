@@ -119,3 +119,5 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock*.jks
 keystore_base64.txt
 *.jks
+
+android/key.properties

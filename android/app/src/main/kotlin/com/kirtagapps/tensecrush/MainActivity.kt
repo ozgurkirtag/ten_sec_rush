@@ -1,5 +1,42 @@
 package com.kirtagapps.tensecrush
 
+import android.content.Intent
+import android.media.*
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import kotlin.math.*
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private val sounds = mutableListOf<AudioTrack>()
+    override fun configureFlutterEngine(engine: FlutterEngine) {
+        super.configureFlutterEngine(engine)
+        for (hz in listOf(170,660,880)) {
+            val pcm = ShortArray(if (hz==880) 4800 else 2000) { i ->
+                val t = i / 24000.0
+                (8500 * exp(-19*t) * sin(2*PI*hz*t*(1+t))).toInt().toShort()
+            }
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
+                .setAudioFormat(AudioFormat.Builder().setSampleRate(24000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.size*2).build()
+            track.write(pcm,0,pcm.size)
+            sounds.add(track)
+        }
+        MethodChannel(engine.dartExecutor.binaryMessenger,"rush/audio").setMethodCallHandler { call, result ->
+            when(call.method) {
+                "tone" -> sounds[call.arguments as Int].apply { stop(); reloadStaticData(); play() }
+                "share" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type="text/plain"
+                    putExtra(Intent.EXTRA_TEXT,call.arguments as String)
+                },null))
+                else -> return@setMethodCallHandler result.notImplemented()
+            }
+            result.success(null)
+        }
+    }
+    override fun onDestroy() {
+        sounds.forEach { it.release() }
+        super.onDestroy()
+    }
+}
