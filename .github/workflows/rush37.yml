@@ -1,0 +1,58 @@
+name: Rush 37 production
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Submit verified release 37 only to production
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+concurrency: rush-android
+jobs:
+  check:
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: inputs.submit
+        with:
+          name: rush-production-candidate-37
+          run-id: 50042177779
+          github-token: ${{ github.token }}
+          path: signed
+      - uses: actions/download-artifact@v4
+        if: inputs.submit
+        with:
+          name: rush-production-candidate-36
+          run-id: 49832255571
+          github-token: ${{ github.token }}
+          path: previous
+      - if: inputs.submit
+        run: |
+          echo '55805e8354a61b2dc6f41ad1e3fce578c6f6834352f508b5748e5b7fa4c16df8  previous/app-release.aab' | sha256sum -c -
+          jarsigner -verify signed/app-release.aab | grep 'jar verified'
+          for dir in previous signed; do
+            keytool -printcert -jarfile "$dir/app-release.aab" -rfc > "$dir.pem"
+            test -s "$dir.pem"
+          done
+          cmp previous.pem signed.pem
+          echo 'CHECK upload certificates matched'
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
+          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - run: python3 tools/rush37.py
+        env:
+          SUBMIT: ${{ inputs.submit }}
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
