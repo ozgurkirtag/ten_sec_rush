@@ -26,11 +26,18 @@ with zipfile.ZipFile(bundle) as a:
         blob=a.read(f)
         for buf in (blob,blob.replace(b'\x00',b'')):
             if b'3940256099942544' in buf: raise ValueError('Demo publisher ID in '+f)
-            detected.update(re.findall(rb'ca-app-pub-\d{16}[/~]\d{10}',buf))
+            # UMP 4.0.0 zzco/zzp contain a literal null app ID. Never allow it in manifest or Dart.
+            ids=set(re.findall(rb'ca-app-pub-\d{16}[/~]\d{10}',buf))
+            blank=b'ca-app-pub-0000000000000000~0000000000'
+            if blank in ids:
+                assert re.fullmatch(r'base/dex/classes[0-9]*[.]dex',f)
+                print('CHECK UMP placeholder in',f)
+                ids.remove(blank)
+            detected.update(ids)
     print('CHECK',detected)
     assert detected=={('ca-app-pub-7094485651472008'+x).encode() for x in ['~6664355549','/6547815794','/3454748591','/8392370188']}
     manifest=a.read('base/manifest/AndroidManifest.xml')
-    assert PACKAGE.encode() in manifest and b'2.0.1' in manifest and b'ACCESS_FINE_LOCATION' not in manifest
+    assert b"ca-app-pub-7094485651472008~6664355549" in manifest and PACKAGE.encode() in manifest and b'2.0.1' in manifest and b'ACCESS_FINE_LOCATION' not in manifest
 edit='/'+call('', 'POST',{})['id']
 committed=False
 try:
