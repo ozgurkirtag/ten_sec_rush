@@ -1,5 +1,11 @@
-name: Rush 36 preflight
-on: workflow_dispatch
+name: Rush 36 production
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Submit verified release 36 and listings to production
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -38,4 +44,5 @@ jobs:
           export_environment_variables: false
       - run: python3 tools/rush36.py
         env:
+          SUBMIT: ${{ inputs.submit }}
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}

@@ -1,7 +1,8 @@
-"""Read Play state for this release, without committing edits."""
+"""Validate Rush 36 and optionally submit for review."""
 from play import call
 from pathlib import Path
 import hashlib
+import os
 
 bundle=Path('signed/app-release.aab')
 digest='55805e8354a61b2dc6f41ad1e3fce578c6f6834352f508b5748e5b7fa4c16df8'
@@ -9,6 +10,7 @@ if hashlib.sha256(bundle.read_bytes()).hexdigest()!=digest:
     raise ValueError("Unexpected bundle")
 print("CHECK verified production candidate SHA-256",digest)
 edit="/"+call("", "POST", {})["id"]
+committed=False
 try:
     tracks=call(edit+"/tracks").get("tracks",[])
     for t in tracks:
@@ -49,7 +51,12 @@ try:
     release={'versionCodes':['36'],'status':'completed','name':'2.0.0 (36)','releaseNotes':notes}
     call(edit+'/tracks/production','PUT',{'track':'production','releases':[release]})
     call(edit+':validate','POST',{})
-    print("CHECK Play validated production edit without commit")
+    print("CHECK Play validated production edit")
+    if os.getenv("SUBMIT") == "true":
+        call(edit+":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW","POST",{})
+        committed=True
+        print("CHECK committed Rush 36")
 finally:
-    call(edit,"DELETE")
-    print("CHECK temporary edit discarded")
+    if not committed:
+        call(edit,"DELETE")
+        print("CHECK temporary edit discarded")
