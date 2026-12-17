@@ -13,7 +13,7 @@ def call(path, method="GET", payload=None, media=False):
     host = "https://androidpublisher.googleapis.com"
     url = host + ("/upload" if media else "") + ROOT + path
     headers = {"Authorization": "Bearer " + os.environ["PLAY_TOKEN"],
-               "Content-Type": "application/octet-stream" if media else "application/json"}
+               "Content-Type": ("image/png" if media == "png" else "application/octet-stream") if media else "application/json"}
     data = payload if media or payload is None else json.dumps(payload).encode()
     try:
         with urlopen(Request(url, data=data, method=method, headers=headers), timeout=240) as response:

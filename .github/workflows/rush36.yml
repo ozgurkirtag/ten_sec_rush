@@ -20,6 +20,13 @@ jobs:
           github-token: ${{ github.token }}
           path: signed
       - run: jarsigner -verify signed/app-release.aab | grep "jar verified"
+      - name: Prepare store files
+        run: |
+          if ! command -v convert; then
+            sudo apt-get update -qq
+            sudo apt-get install -y imagemagick
+          fi
+          bash tools/store.sh
       - id: auth
         uses: google-github-actions/auth@v3
         with:
