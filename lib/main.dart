@@ -73,6 +73,8 @@ class RushState extends State<Rush>
   late Round r;
   List<Mode> queue = [];
   int ms = 0, total = 0, peak = 0, earned = 0, previous = 0, friend = 0;
+  bool extended = false;
+  int original = 0;
   bool success = true;
   int feedbackUntil = 0;
   String get day => DateTime.now().toIso8601String().substring(0, 10);
@@ -126,6 +128,7 @@ class RushState extends State<Rush>
   }
 
   void play(Mode m, {int challenge = 0}) {
+    extended = false;
     selected = m;
     if (challenge == 0) seed = Random().nextInt(1 << 30);
     rng = Random(seed);
@@ -161,11 +164,25 @@ class RushState extends State<Rush>
     refresh();
   }
 
+  void bonusRound() {
+    if (!mounted || page != 'result' || extended || friend != 0) return;
+    extended = true;
+    original = total;
+    queue = [r.mode];
+    start();
+  }
+
   void finish() {
     total += r.score;
     peak = max(peak, r.peak);
     if (queue.isNotEmpty) {
       start();
+      return;
+    }
+    if (extended) {
+      earned = min(50, r.score ~/ 2);
+      p.setInt('xp', xp + earned);
+      go('result');
       return;
     }
     previous = read(best(selected));
@@ -622,13 +639,23 @@ class RushState extends State<Rush>
       builder: (_, v, w) => Transform.scale(scale: v, child: w),
       child: label('$total', 90),
     ),
-    label(
-      total > previous
-          ? t('Yeni rekor!', 'New best!')
-          : '${t("Rekor", "Best")}  $previous',
-      24,
-      gold,
-    ),
+    if (extended)
+      label(
+        t(
+          'Bonus dahil • Normal skor: $original',
+          'With bonus • Base score: $original',
+        ),
+        18,
+        gold,
+      )
+    else
+      label(
+        total > previous
+            ? t('Yeni rekor!', 'New best!')
+            : '${t("Rekor", "Best")}  $previous',
+        24,
+        gold,
+      ),
     pad(label('×$peak    /    +$earned XP', 20, accent)),
     if (friend > 0)
       pad(
@@ -638,8 +665,21 @@ class RushState extends State<Rush>
         ),
       ),
     const SizedBox(height: 24),
+    if (!extended && friend == 0 && ads.available)
+      pad(
+        button(
+          t('Reklam izle • +10 sn devam et', 'Watch ad • Continue for 10s'),
+          () {
+            final old = r;
+            ads.watch(() {
+              if (identical(r, old)) bonusRound();
+            });
+          },
+          gold,
+        ),
+      ),
     button(t('Tekrar', 'Replay'), () => play(selected)),
-    if (total > 0)
+    if (!extended && total > 0)
       pad(
         button(
           t('Arkadaşına ver', 'Pass to a friend'),
@@ -650,7 +690,8 @@ class RushState extends State<Rush>
     TextButton.icon(
       icon: const Icon(Icons.share),
       onPressed: () {
-        final s = '10 Sec Rush • ${name(selected)} • $total';
+        final s =
+            '10 Sec Rush • ${name(selected)} • $total${extended ? " (+10s bonus)" : ""}';
         if (defaultTargetPlatform == TargetPlatform.android) {
           native.invokeMethod<void>('share', s);
         } else {

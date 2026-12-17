@@ -9,6 +9,62 @@ class BreakAds {
   bool privacy = false, closed = false;
   BannerAd? banner;
   InterstitialAd? full;
+  RewardedAd? reward;
+  int rewardAt = 0;
+  bool get available =>
+      reward != null && clock.elapsed.inSeconds - rewardAt < 3000;
+  void prepareReward(int id) {
+    if (closed || generation != id) return;
+    RewardedAd.load(
+      adUnitId: 'ca-app-pub-7094485651472008/8392370188',
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdFailedToLoad: (_) {},
+        onAdLoaded: (ad) {
+          if (closed || generation != id) {
+            ad.dispose();
+            return;
+          }
+          reward = ad;
+          rewardAt = clock.elapsed.inSeconds;
+          refresh();
+        },
+      ),
+    );
+  }
+
+  void watch(VoidCallback proceed) {
+    final ad = reward;
+    if (ad == null || !available) return;
+    final id = generation;
+    reward = null;
+    refresh();
+    var earned = false, ended = false;
+    void end() {
+      if (ended) return;
+      ended = true;
+      ad.dispose();
+      if (closed || generation != id) return;
+      rounds = 0;
+      prepareReward(id);
+      if (earned) proceed();
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => end(),
+      onAdFailedToShowFullScreenContent: (_, __) => end(),
+    );
+    ad
+        .show(
+          onUserEarnedReward: (_, __) {
+            earned = true;
+          },
+        )
+        .catchError((Object _) {
+          end();
+        });
+  }
+
   late VoidCallback refresh;
   bool pending = false;
   int loadedAt = 0;
@@ -68,6 +124,7 @@ class BreakAds {
       ),
     ).load();
     preload(id);
+    prepareReward(id);
   }
 
   void preload(int id) {
@@ -119,6 +176,8 @@ class BreakAds {
   void clear() {
     generation++;
     banner?.dispose();
+    reward?.dispose();
+    reward = null;
     full?.dispose();
     banner = null;
     full = null;

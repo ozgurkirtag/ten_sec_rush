@@ -52,6 +52,27 @@ void main() {
       expect(s.xp, 0);
     },
   );
+  testWidgets('One extra round, separate from ranked scores', (t) async {
+    final s = await open(t);
+    s.play(Mode.values.first);
+    await t.pump();
+    s.r.score = 30;
+    await t.pump(const Duration(seconds: 13));
+    s.bonusRound();
+    await t.pump();
+    s.r.score = 40;
+    await t.pump(const Duration(seconds: 13));
+    expect(s.total, 70);
+    expect(s.read(s.best(s.selected)), 30);
+    expect(s.xp, 35);
+    s.bonusRound();
+    expect(s.page, 'result');
+    s.play(s.selected, challenge: 30);
+    await t.pump();
+    await t.pump(const Duration(seconds: 13));
+    s.bonusRound();
+    expect(s.page, 'result');
+  });
   testWidgets('compact portrait and tablet boards', (t) async {
     final s = await open(t);
     t.view.devicePixelRatio = 1;
