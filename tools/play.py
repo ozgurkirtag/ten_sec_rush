@@ -45,7 +45,9 @@ def run(args):
         result = call(edit+"/bundles?uploadType=media","POST",Path(args[1]).read_bytes(),True)
         if int(result["versionCode"]) != code:
             raise ValueError("Unexpected bundle code")
-        release = {"status":"completed","versionCodes":[str(code)]}
+        priority = int(os.getenv('UPDATE_PRIORITY','4'))
+        if priority not in (2,4,5): raise ValueError("priority")
+        release = {"inAppUpdatePriority":priority,"status":"completed","versionCodes":[str(code)]}
         call(edit+"/tracks/internal","PUT",{"track":"internal","releases":[release]})
         call(edit+":commit","POST",{})
         committed = True

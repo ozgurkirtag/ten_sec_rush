@@ -8,9 +8,20 @@ import io.flutter.plugin.common.MethodChannel
 import kotlin.math.*
 
 class MainActivity : FlutterActivity() {
+    private var updates: PlayUpdates? = null
+    override fun onResume() {
+        super.onResume()
+        updates?.resume()
+    }
+    override fun onPause() {
+        updates?.pause()
+        super.onPause()
+    }
+
     private val sounds = mutableListOf<AudioTrack>()
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        updates = PlayUpdates(this, engine.dartExecutor.binaryMessenger)
         for (hz in listOf(170,660,880)) {
             val pcm = ShortArray(if (hz==880) 4800 else 2000) { i ->
                 val t = i / 24000.0
@@ -42,6 +53,7 @@ class MainActivity : FlutterActivity() {
         }
     }
     override fun onDestroy() {
+        updates?.destroy()
         sounds.forEach { it.release() }
         super.onDestroy()
     }

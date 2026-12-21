@@ -2,6 +2,11 @@ name: Android Release Build
 on:
   workflow_dispatch:
     inputs:
+      priority:
+        description: 'Play update priority (2 flexible, 4 major, 5 critical)'
+        type: choice
+        options: ['2', '4', '5']
+        default: '4'
       mode:
         description: Internal uploads use no ads. Production candidate only builds a file.
         type: choice
@@ -11,6 +16,8 @@ on:
         description: Optional version code floor if a higher code exists outside Actions
         type: number
         default: 14
+env:
+  UPDATE_PRIORITY: ${{ inputs.priority || '4' }}
 permissions:
   contents: read
 concurrency: ${{ inputs.mode == 'production-candidate' && 'rush-candidate' || 'rush-android' }}

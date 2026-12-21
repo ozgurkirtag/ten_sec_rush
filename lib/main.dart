@@ -1,3 +1,4 @@
+import 'play_updates.dart';
 import "package:flutter/foundation.dart" show defaultTargetPlatform;
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -98,7 +99,20 @@ class RushState extends State<Rush>
         setState(() {});
       }
     });
-    if (page == 'home') ads.start(refresh, () => page == 'home');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        PlayUpdates.start(tr);
+        if (page == 'home') startAds();
+      }
+    });
+  }
+
+  bool _adsStarted = false;
+  Future<void> startAds() async {
+    if (_adsStarted) return;
+    _adsStarted = true;
+    await PlayUpdates.start(tr);
+    if (mounted) ads.start(refresh, () => page == 'home');
   }
 
   void refresh() {
@@ -725,7 +739,7 @@ class RushState extends State<Rush>
     button(t('Başla', 'Get started'), () {
       p.setBool('intro', true);
       go('home');
-      ads.start(refresh, () => page == 'home');
+      startAds();
     }),
     TextButton(
       onPressed: () {
