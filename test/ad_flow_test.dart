@@ -76,5 +76,15 @@ void main() {
     expect(ads.eligible(180), true);
     ads.rounds = 4;
     expect(ads.eligible(360), false);
+    ads.rounds = 5;
+    ads.lastBreak = -180;
+    ads.requestingConsent = true;
+    ads.breakTime();
+    expect(ad.shown, 0);
+    ads.requestingConsent = false;
+    ads.breakTime();
+    ads.breakTime();
+    expect(ad.shown, 1);
+    expect(ads.rounds, 0);
   });
 }

@@ -114,6 +114,7 @@ extension Arena on RushState {
   }
 
   void startRun() {
+    padCache.clear();
     countdown = fast ? 400 : 1800;
     fast = false;
     ms = -countdown;
@@ -144,12 +145,13 @@ extension Arena on RushState {
     }
   }
 
-  void strike(CircuitRun a, int cell) {
+  void strike(CircuitRun a, int cell, [Duration? stamp]) {
     if (!ticker.isActive || ms < 0) return;
-    final ok = a.tap(cell, ms);
+    final event = beatClock.at(stamp, ms);
+    final ok = a.pointer(cell, event);
     if (ok == null) return;
     success = ok;
-    feedbackUntil = ms + 360;
+    feedbackUntil = event + 360;
     sound(
       !ok
           ? 0
@@ -249,15 +251,16 @@ extension Arena on RushState {
       return;
     }
     final id = int.parse(m[1]!);
-    seed = int.parse(m[2]!);
+    final incoming = int.parse(m[2]!);
     final other = int.parse(m[3]!);
     if (id < 6) {
+      seed = incoming;
       play(Mode.values[id], challenge: other);
     } else {
       final kind = Circuit.values[id - 6];
-      if ((kind == Circuit.ghost && seed != 31703) ||
+      if ((kind == Circuit.ghost && incoming != 31703) ||
           (kind == Circuit.daily &&
-              seed != int.parse(day.replaceAll('-', ''))) ||
+              incoming != int.parse(day.replaceAll('-', ''))) ||
           (kind == Circuit.chaos && xp == 0)) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -266,6 +269,7 @@ extension Arena on RushState {
         }
         return;
       }
+      seed = incoming;
       runDay = day;
       launch(kind, challenge: other);
     }
@@ -635,7 +639,7 @@ extension Arena on RushState {
                                         Expanded(
                                           child: pad(
                                             RepaintBoundary(
-                                              child: target(a, i, c),
+                                              child: cachedTarget(a, i, c),
                                             ),
                                             4,
                                           ),
@@ -765,6 +769,15 @@ extension Arena on RushState {
     );
   }
 
+  Widget cachedTarget(CircuitRun a, int i, Color c) {
+    final key = (a.beat, a.danger, a.used, a.quick, a.open, c, tr);
+    final saved = padCache[i];
+    if (saved != null && saved.$1 == key) return saved.$2;
+    final widget = target(a, i, c);
+    padCache[i] = (key, widget);
+    return widget;
+  }
+
   Widget target(CircuitRun a, int i, Color c) {
     final safe = i == a.safe, risk = i == a.risk, trap = i == a.trap;
     final color = a.used
@@ -787,7 +800,7 @@ extension Arena on RushState {
       onTap: () => strike(a, i),
       child: Listener(
         behavior: HitTestBehavior.opaque,
-        onPointerDown: (_) => strike(a, i),
+        onPointerDown: (e) => strike(a, i, e.timeStamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
@@ -804,7 +817,7 @@ extension Arena on RushState {
             child: FittedBox(
               child: Icon(
                 a.used
-                    ? (success && (safe || risk)
+                    ? (success && i == a.pressed
                           ? Icons.done
                           : Icons.more_horiz)
                     : safe
@@ -824,39 +837,43 @@ extension Arena on RushState {
     );
   }
 
+  List<(String, bool)> get achievements => <(String, bool)>[
+    (t('İlk puan', 'First points'), xp > 0),
+    (t('5 seri', '5 combo'), read('peak') >= 5),
+    (
+      t('Klasik karışık 150', 'Classic shuffle 150'),
+      read(best(Mode.rush)) >= 150,
+    ),
+    for (final m in Mode.values.take(5))
+      ('${name(m)} • 40', read(best(m)) >= 40),
+    for (final b in <(String, String, String, int)>[
+      ('perfects', 'Kusursuz', 'Perfect', 10),
+      ('risks', 'Elmas', 'Diamonds', 20),
+      ('saves', 'Kasa', 'Bank', 5),
+      ('bursts', 'Alev', 'Blaze', 3),
+      ('secrets', 'Gizli dizi', 'Hidden sequence', 1),
+      ('boosts', 'Puan gücü', 'Point boost', 4),
+      ('extensions', 'Ek süre', 'Extra time', 4),
+      ('comebacks', 'Telafi', 'Recovery', 2),
+      ('synergies', 'Uyum', 'Synergy', 1),
+      ('clean', 'Hatasız 7+', 'Clean 7+', 1),
+      ('ghostWin', 'Hayaleti geç', 'Beat ghost', 1),
+      ('dailyWin', 'Günlük zafer', 'Daily wins', 3),
+      ('arc.rush', 'Rush', 'Rush', 200),
+      ('arc.chaos', 'Chaos', 'Chaos', 600),
+      ('arc.ghost', 'Hayalet', 'Ghost', 180),
+      ('rounds3', 'Oyun', 'Runs', 30),
+      ('hits3', 'İsabet', 'Hits', 250),
+      ('points3', 'Toplam', 'Total', 5000),
+      ('peak', 'Seri', 'Chain', 10),
+      ('classicHits', 'Klasik isabet', 'Classic hits', 100),
+      ('xp', 'Seviye 25', 'Level 25', 4800),
+      ('xp', 'Seviye 50', 'Level 50', 9800),
+    ])
+      ('${t(b.$2, b.$3)} • ${b.$4}', read(b.$1) >= b.$4),
+  ];
   List<Widget> collection() {
-    final badges = <(String, bool)>[
-      (t('İlk puan', 'First points'), xp > 0),
-      (t('5 seri', '5 combo'), read('peak') >= 5),
-      ('Rush 150', read(best(Mode.rush)) >= 150),
-      for (final m in Mode.values.take(5))
-        ('${name(m)} • 40', read(best(m)) >= 40),
-      for (final b in <(String, String, String, int)>[
-        ('perfects', 'Kusursuz', 'Perfect', 10),
-        ('risks', 'Elmas', 'Diamonds', 20),
-        ('saves', 'Kasa', 'Bank', 5),
-        ('bursts', 'Alev', 'Blaze', 3),
-        ('secrets', 'Gizli dizi', 'Hidden sequence', 1),
-        ('boosts', 'Puan gücü', 'Point boost', 4),
-        ('extensions', 'Ek süre', 'Extra time', 4),
-        ('comebacks', 'Telafi', 'Recovery', 2),
-        ('synergies', 'Uyum', 'Synergy', 1),
-        ('clean', 'Hatasız 7+', 'Clean 7+', 1),
-        ('ghostWin', 'Hayaleti geç', 'Beat ghost', 1),
-        ('dailyWin', 'Günlük zafer', 'Daily wins', 3),
-        ('arc.rush', 'Rush', 'Rush', 200),
-        ('arc.chaos', 'Chaos', 'Chaos', 600),
-        ('arc.ghost', 'Hayalet', 'Ghost', 180),
-        ('rounds3', 'Oyun', 'Runs', 30),
-        ('hits3', 'İsabet', 'Hits', 250),
-        ('points3', 'Toplam', 'Total', 5000),
-        ('peak', 'Seri', 'Chain', 10),
-        ('classicHits', 'Klasik isabet', 'Classic hits', 100),
-        ('xp', 'Seviye 25', 'Level 25', 4800),
-        ('xp', 'Seviye 50', 'Level 50', 9800),
-      ])
-        ('${t(b.$2, b.$3)} • ${b.$4}', read(b.$1) >= b.$4),
-    ];
+    final badges = achievements;
     return [
       pad(
         label(

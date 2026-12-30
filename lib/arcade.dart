@@ -1,5 +1,22 @@
 import 'dart:math';
 
+// Android pointer times and raw frame times use the same monotonic clock.
+class BeatClock {
+  Duration? origin;
+  void sync(Duration frame, Duration elapsed, int countdown) {
+    origin = frame - elapsed + Duration(milliseconds: countdown);
+  }
+
+  int at(Duration? stamp, int rendered) {
+    if (stamp == null || stamp == Duration.zero || origin == null) {
+      return rendered;
+    }
+    final event = (stamp - origin!).inMilliseconds;
+    // Some embedders and synthetic events use a different epoch.
+    return (event - rendered).abs() > 60000 ? rendered : event;
+  }
+}
+
 enum Circuit { rush, chaos, ghost, daily }
 
 enum Power {
@@ -26,7 +43,8 @@ class CircuitRun {
   }
   final powers = <Power>{};
   final log = <int>[];
-  int stage = 1,
+  int pressed = -1,
+      stage = 1,
       total = 0,
       bank = 0,
       pot = 0,
@@ -161,11 +179,30 @@ class CircuitRun {
     return true;
   }
 
+  // A delayed pointer can still hit the visible beat, never its successor.
+  bool? pointer(int pad, int event) {
+    if (event < start ||
+        event >= start + span ||
+        event >= end ||
+        remaining == 0 ||
+        event < now - 100 ||
+        used ||
+        (log.isNotEmpty && event < log[log.length - 2])) {
+      return null;
+    }
+    final rendered = now;
+    if (event < now) now = event;
+    final result = tap(pad, event);
+    tick(rendered);
+    return result;
+  }
+
   bool? tap(int pad, int ms) {
     if (ms < now || pad < 0 || pad > 3) return null;
     tick(ms);
     if (used || now < lock || remaining == 0 || danger) return null;
     lock = now + 135;
+    pressed = pad;
     used = true;
     perfect = secret = false;
     final red = pad == risk;

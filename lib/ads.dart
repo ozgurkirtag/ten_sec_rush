@@ -10,6 +10,7 @@ class BreakAds {
   BannerAd? banner;
   InterstitialAd? full;
   RewardedAd? reward;
+  int lastBreak = 0;
   int rewardAt = 0;
   bool get available =>
       reward != null && clock.elapsed.inSeconds - rewardAt < 3000;
@@ -66,12 +67,20 @@ class BreakAds {
   }
 
   late VoidCallback refresh;
-  bool pending = false;
+  bool pending = false, requestingConsent = false;
   int loadedAt = 0;
   void onHome() {
-    if (!pending || closed) return;
+    if (closed) return;
+    if (reward != null && !available) {
+      reward!.dispose();
+      reward = null;
+      prepareReward(generation);
+    }
+    if (!pending) return;
     pending = false;
+    requestingConsent = true;
     ConsentForm.loadAndShowConsentFormIfRequired((error) {
+      requestingConsent = false;
       if (error == null && !closed) load();
     });
   }
@@ -159,7 +168,13 @@ class BreakAds {
   bool eligible(int seconds) => rounds >= 5 && seconds >= 180;
   void breakTime() {
     final ad = full;
-    if (ad == null || !eligible(clock.elapsed.inSeconds)) return;
+    if (closed ||
+        pending ||
+        requestingConsent ||
+        ad == null ||
+        !eligible(clock.elapsed.inSeconds - lastBreak)) {
+      return;
+    }
     full = null;
     if (clock.elapsed.inSeconds - loadedAt >= 3000) {
       ad.dispose();
@@ -167,8 +182,11 @@ class BreakAds {
       return;
     }
     rounds = 0;
-    clock.reset();
-    ad.show();
+    // Keep the cache-age clock monotonic across interstitials.
+    lastBreak = clock.elapsed.inSeconds;
+    ad.show().catchError((Object _) {
+      ad.dispose();
+    });
   }
 
   Widget footer() => banner == null

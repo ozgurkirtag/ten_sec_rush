@@ -69,6 +69,9 @@ class RushState extends State<Rush>
   Color get accent => skins[read('skin').clamp(0, 20)];
   CircuitRun? run;
   bool fast = false;
+  // Keep unchanged pad widgets out of the per-frame layout/build path.
+  final padCache = <int, (Record, Widget)>{};
+  final beatClock = BeatClock();
   int countdown = 3000, lastBeat = -1, warningStage = 0;
   String recordKey = '', runDay = '', notice = '';
   List<int> trace = [];
@@ -114,6 +117,11 @@ class RushState extends State<Rush>
     ticker = createTicker((elapsed) {
       ms = elapsed.inMilliseconds - countdown;
       if (run != null) {
+        beatClock.sync(
+          SchedulerBinding.instance.currentSystemFrameTimeStamp,
+          elapsed,
+          countdown,
+        );
         if (ms >= 0) advance(run!);
         if (run!.remaining == 0) {
           ticker.stop();
@@ -751,7 +759,7 @@ class RushState extends State<Rush>
       icon: const Icon(Icons.share),
       onPressed: () {
         final s =
-            '10 Sec Rush • $title • $total${extended ? "" : " • $invite"}${extended ? " (+10s bonus)" : ""}';
+            '10 Sec Rush • $title • $total${extended || total == 0 ? "" : " • $invite"}${extended ? " (+10s bonus)" : ""}';
         if (defaultTargetPlatform == TargetPlatform.android) {
           native.invokeMethod<void>('card', [
             extended ? "$title +10s" : title,
@@ -780,8 +788,8 @@ class RushState extends State<Rush>
     pad(
       Text(
         t(
-          'Rush’ta her vuruşta bir seçim yap. Daire güvenli. Elmas için çizgiyi altın alanda yakala. Kasa ile puanını koru. Classic’te hata −5.',
-          'One pick per beat. Circle is safe. Hit the diamond when the line enters gold. Bank points before a miss. Classic misses cost 5.',
+          'Rush’ta her ritimde bir kez dokun. Daire güvenli, çarpı tuzak. Daha çok puan için çizgi altın alandayken elmasa dokun. Kasa ile puanını koru. Classic’te hata −5.',
+          'Tap once per beat. Circle is safe. Avoid the cross. For extra points, tap the diamond when the line enters gold. Bank points before a miss. Classic misses cost 5.',
         ),
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 20, height: 1.6),
@@ -850,7 +858,9 @@ class RushState extends State<Rush>
                       },
                     ),
                     if (page == 'home' &&
-                        MediaQuery.sizeOf(context).width >= 320)
+                        MediaQuery.sizeOf(context).width -
+                                MediaQuery.paddingOf(context).horizontal >=
+                            320)
                       ads.footer(),
                   ],
                 ),
