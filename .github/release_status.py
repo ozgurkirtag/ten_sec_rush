@@ -18,3 +18,22 @@ for t in ('production','internal'):
         print('TRACK',t,release.get('releaseLifecycleState'),artifacts,flush=True)
 for recovery in call('/appRecoveries?versionCode=36').get('recoveryActions',[]):
     print('PROMPT',recovery['status'],recovery['targeting'])
+    # Recovery metadata only. Never log certificate hashes or Play download IDs.
+    if recovery.get('status') != 'RECOVERY_STATUS_GENERATION_FAILED':
+        continue
+    if str(recovery.get('appRecoveryId')) != '4869748132389906034':
+        continue
+    targets = recovery.get('targeting', {}).get('versionList', {}).get('versionCodes', [])
+    for version in sorted(set(map(int, targets)) & {2, 3, 5, 6, 10, 12, 36}):
+        try:
+            data = call(f'/generatedApks/{version}')
+        except HTTPError as error:
+            print('MODULE_LOOKUP', version, error.code, flush=True)
+            if error.code not in (400, 404):
+                break
+            continue
+        statuses = {module.get('recoveryStatus', 'unspecified')
+                    for key in data.get('generatedApks', [])
+                    for module in key.get('generatedRecoveryModules', [])
+                    if str(module.get('recoveryId')) == str(recovery['appRecoveryId'])}
+        print('MODULE_LOOKUP', version, sorted(statuses) or 'not listed', flush=True)
