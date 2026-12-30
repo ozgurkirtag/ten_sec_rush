@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 
 package = "com.kirtagapps.tensecrush"
 application = "ca-app-pub-7094485651472008~6664355549"
-units = ["ca-app-pub-7094485651472008/6547815794","ca-app-pub-7094485651472008/3454748591"]
+units = ["ca-app-pub-7094485651472008/8392370188","ca-app-pub-7094485651472008/6547815794","ca-app-pub-7094485651472008/3454748591"]
 aab = Path(sys.argv[1])
 code = sys.argv[2]
 live = sys.argv[3] == "true"

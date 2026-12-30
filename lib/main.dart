@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'engine.dart';
 import 'ads.dart';
+import 'arcade.dart';
+part 'arena.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,7 +66,22 @@ class RushState extends State<Rush>
   String t(String a, String b) => tr ? a : b;
   String name(Mode m) => (tr ? tur : en)[m.index];
   int get xp => read('xp');
-  Color get accent => [mint, pink, gold][read('skin')];
+  Color get accent => skins[read('skin').clamp(0, 20)];
+  CircuitRun? run;
+  bool fast = false;
+  int countdown = 3000, lastBeat = -1, warningStage = 0;
+  String recordKey = '', runDay = '', notice = '';
+  List<int> trace = [];
+  int get level => min(50, 1 + xp ~/ 200);
+  bool get calm =>
+      p.getBool('calm') ??
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .disableAnimations;
+  String get title => run == null ? name(selected) : circuitName(run!.kind);
+  int volume(String key) => p.getInt(key) ?? (key == 'music' ? 30 : 70);
   late Random rng;
   int seed = 0;
   final ads = BreakAds();
@@ -75,6 +92,7 @@ class RushState extends State<Rush>
   List<Mode> queue = [];
   int ms = 0, total = 0, peak = 0, earned = 0, previous = 0, friend = 0;
   bool extended = false;
+  int classicHits = 0, classicErrors = 0;
   int original = 0;
   bool success = true;
   int feedbackUntil = 0;
@@ -91,7 +109,21 @@ class RushState extends State<Rush>
     WidgetsBinding.instance.addObserver(this);
     if (!p.containsKey('intro')) page = 'intro';
     ticker = createTicker((elapsed) {
-      ms = elapsed.inMilliseconds - 3000;
+      ms = elapsed.inMilliseconds - countdown;
+      if (run != null) {
+        if (ms >= 0) advance(run!);
+        if (run!.remaining == 0) {
+          ticker.stop();
+          if (run!.chaos && run!.stage < 3 && !extended) {
+            go('draft');
+          } else {
+            finishRun(run!);
+          }
+        } else {
+          refresh();
+        }
+        return;
+      }
       if (ms >= 10000) {
         ticker.stop();
         finish();
@@ -142,7 +174,9 @@ class RushState extends State<Rush>
   }
 
   void play(Mode m, {int challenge = 0}) {
+    run = null;
     extended = false;
+    classicHits = classicErrors = 0;
     selected = m;
     if (challenge == 0) seed = Random().nextInt(1 << 30);
     rng = Random(seed);
@@ -151,12 +185,15 @@ class RushState extends State<Rush>
     queue = m == Mode.rush
         ? ((Mode.values.take(5).toList()..shuffle(rng)).take(3).toList())
         : [m];
+    recordKey = best(m);
     start();
   }
 
   void start() {
     r = Round(queue.removeAt(0), Random(seed + queue.length));
-    ms = -3000;
+    countdown = fast ? 450 : 3000;
+    fast = false;
+    ms = -countdown;
     feedbackUntil = 0;
     go('game');
     ticker.start();
@@ -164,12 +201,18 @@ class RushState extends State<Rush>
 
   void sound(int n) {
     if (enabled('sound') && defaultTargetPlatform == TargetPlatform.android)
-      native.invokeMethod<void>('tone', n);
-    if (enabled('haptic')) HapticFeedback.lightImpact();
+      native.invokeMethod<void>('tone', [n, volume('fx')]);
+    if (enabled('haptic')) {
+      if (p.getBool('strong') == true) {
+        HapticFeedback.mediumImpact();
+      } else {
+        HapticFeedback.lightImpact();
+      }
+    }
   }
 
   void hit(int v) {
-    if (ms < 0 || !ticker.isActive) return;
+    if (run != null || ms < 0 || !ticker.isActive) return;
     final ok = r.tap(v, ms);
     if (ok == null) return;
     success = ok;
@@ -182,11 +225,20 @@ class RushState extends State<Rush>
     if (!mounted || page != 'result' || extended || friend != 0) return;
     extended = true;
     original = total;
+    if (run != null) {
+      run = CircuitRun(run!.kind, seed + 104729);
+      startRun();
+      return;
+    }
     queue = [r.mode];
     start();
   }
 
   void finish() {
+    if (!extended) {
+      classicHits += r.hits;
+      classicErrors += r.mistakes;
+    }
     total += r.score;
     peak = max(peak, r.peak);
     if (queue.isNotEmpty) {
@@ -194,12 +246,15 @@ class RushState extends State<Rush>
       return;
     }
     if (extended) {
+      saveBonus();
       earned = min(50, r.score ~/ 2);
       p.setInt('xp', xp + earned);
       go('result');
       return;
     }
     previous = read(best(selected));
+    add('classicHits', classicHits);
+    stats(classicHits, classicErrors);
     if (total > previous) p.setInt(best(selected), total);
     final bonus = selected == daily && !done && total >= 40;
     if (bonus) p.setString('daily', day);
@@ -247,77 +302,23 @@ class RushState extends State<Rush>
     ),
     child: InkWell(onTap: f, child: child),
   );
-  Widget row(List<Widget> w) =>
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: w);
+  Widget row(List<Widget> w) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      for (final child in w)
+        child is FittedBox ? Flexible(child: child) : child,
+    ],
+  );
   Widget list(List<Widget> w) =>
       ListView(padding: const EdgeInsets.all(20), children: w);
-  Widget home() => list([
+  Widget classics() => list([
     row([
-      Expanded(
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: label('10 SEC RUSH', 26),
-        ),
-      ),
-      label('LV ${1 + xp ~/ 200}', 15, accent),
-      IconButton(onPressed: () => go('settings'), icon: const Icon(Icons.tune)),
+      label('Classic', 26),
+      IconButton(onPressed: () => go('home'), icon: const Icon(Icons.close)),
     ]),
-    LinearProgressIndicator(
-      value: xp % 200 / 200,
-      color: accent,
-      backgroundColor: Colors.white12,
-    ),
-    const SizedBox(height: 22),
-    GestureDetector(
-      onTap: () => play(Mode.rush),
-      child: Container(
-        height: 183,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(colors: [accent, blue]),
-        ),
-        child: Stack(
-          children: [
-            for (int i = 0; i < 4; i++)
-              Positioned(
-                right: -58 + i * 15,
-                top: -56 + i * 15,
-                child: Container(
-                  width: 266 - i * 30,
-                  height: 266 - i * 30,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: ink.withValues(alpha: .17),
-                      width: 5,
-                    ),
-                  ),
-                ),
-              ),
-            const Positioned(
-              right: 2,
-              top: 4,
-              child: Icon(Icons.bolt_rounded, size: 150, color: ink),
-            ),
-            pad(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  label(t('3 TUR  /  30 SN', '3 ROUNDS  /  30 S'), 13, ink),
-                  label('RUSH', 48, ink),
-                  const Spacer(),
-                  Chip(
-                    backgroundColor: ink,
-                    label: label(t('BAŞLA  ›', 'PLAY  ›'), 15),
-                  ),
-                ],
-              ),
-              18,
-            ),
-          ],
-        ),
-      ),
+    button(
+      t('Karışık • 3 × 10 sn', 'Shuffle • 3 × 10s'),
+      () => play(Mode.rush),
     ),
     const SizedBox(height: 14),
     tile(
@@ -543,7 +544,7 @@ class RushState extends State<Rush>
               ? Center(
                   child: TweenAnimationBuilder<double>(
                     key: ValueKey(ms.abs() ~/ 1000),
-                    duration: const Duration(milliseconds: 350),
+                    duration: Duration(milliseconds: calm ? 0 : 350),
                     tween: Tween(begin: .6, end: 1.0),
                     builder: (_, v, child) =>
                         Transform.scale(scale: v, child: child),
@@ -570,6 +571,33 @@ class RushState extends State<Rush>
       label(t('Profil', 'Profile'), 30),
       IconButton(onPressed: () => go('home'), icon: const Icon(Icons.close)),
     ]),
+    for (final k in ['calm', 'strong'])
+      SwitchListTile(
+        title: Text(
+          k == 'calm'
+              ? t('Azaltılmış hareket', 'Reduced motion')
+              : t('Güçlü titreşim', 'Strong vibration'),
+        ),
+        value: k == 'calm' ? calm : p.getBool(k) ?? false,
+        onChanged: (v) {
+          p.setBool(k, v);
+          refresh();
+        },
+      ),
+    for (final k in ['fx', 'music'])
+      row([
+        label(k == 'fx' ? t('Efekt', 'Effects') : t('Müzik', 'Music')),
+        Expanded(
+          child: Slider(
+            value: volume(k) / 100,
+            onChanged: (v) {
+              p.setInt(k, (v * 100).round());
+              refresh();
+            },
+          ),
+        ),
+        label('${volume(k)}%'),
+      ]),
     for (final k in ['tr', 'sound', 'haptic'])
       SwitchListTile(
         title: Text(
@@ -595,41 +623,20 @@ class RushState extends State<Rush>
         onPressed: ads.options,
         child: Text(t('Gizlilik tercihleri', 'Privacy choices')),
       ),
-    pad(label('$xp XP  /  LV ${1 + xp ~/ 200}', 20, accent)),
-    row([
-      for (int i = 0; i < 3; i++)
-        Expanded(
-          child: pad(
-            button(
-              xp < i * 200
-                  ? '${i * 200} XP'
-                  : read('skin') == i
-                  ? '✓'
-                  : '●',
-              () {
-                if (xp >= i * 200) {
-                  p.setInt('skin', i);
-                  refresh();
-                }
-              },
-              [mint, pink, gold][i],
+    ExpansionTile(
+      title: Text(t('Nasıl oynanır?', 'How to play')),
+      children: [
+        pad(
+          Text(
+            t(
+              'Vuruş başına bir hedef. Çizgi altındayken elmasa, diğer zamanlarda daireye dokun. × ve çizgiden kaçın. Seri 2 saniye içinde devam eder. 4 ve 8 vuruşta alev başlar. Kasa riskteki puanları korur ve seriyi bitirir. Enerjiyi tur başına bir kez süre veya puana dönüştür.',
+              'One target per beat. Tap the diamond on gold or the circle for safety. Avoid × and dash. Keep hits within 2 seconds. Blaze starts at 4 and 8. Banking protects points and ends your chain. Spend energy once per round on time or points.',
             ),
-            3,
           ),
         ),
-    ]),
-    for (final item in [
-      (t('İlk puan', 'First points'), xp > 0),
-      (t('5 seri', '5 combo'), read('peak') >= 5),
-      ('Rush 150', read(best(Mode.rush)) >= 150),
-    ])
-      ListTile(
-        leading: Icon(
-          Icons.emoji_events,
-          color: item.$2 ? gold : Colors.white24,
-        ),
-        title: Text(item.$1),
-      ),
+      ],
+    ),
+    ...collection(),
     label('Rush  •  ${read(best(Mode.rush))}', 18),
     if (p.containsKey('bestScore'))
       label(
@@ -639,20 +646,32 @@ class RushState extends State<Rush>
       ),
   ]);
   Widget result() => list([
-    pad(label(name(selected), 25)),
-    pad(
+    row([
       Icon(
         Icons.emoji_events_rounded,
-        size: 84,
         color: total > previous ? gold : accent,
+        size: 38,
       ),
-    ),
+      label(title, 25),
+      IconButton(
+        icon: const Icon(Icons.close),
+        onPressed: () {
+          go('home');
+          ads.breakTime();
+        },
+      ),
+    ]),
     TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 600),
+      duration: Duration(milliseconds: calm ? 0 : 600),
       tween: Tween(begin: .4, end: 1.0),
       builder: (_, v, w) => Transform.scale(scale: v, child: w),
       child: label('$total', 90),
     ),
+    button(t('Tekrar', 'Replay'), () {
+      fast = true;
+      replay(0);
+    }),
+    const SizedBox(height: 14),
     if (extended)
       label(
         t(
@@ -678,26 +697,46 @@ class RushState extends State<Rush>
           19,
         ),
       ),
-    const SizedBox(height: 24),
+    if (!extended) ...[
+      LinearProgressIndicator(
+        value: total / (max(previous, total) + 1),
+        color: accent,
+        minHeight: 6,
+      ),
+      pad(
+        label(
+          t(
+            'Rekor ${max(previous, total)}   •   Geçmek için +${max(previous, total) + 1 - total}',
+            'Best ${max(previous, total)}   •   To beat +${max(previous, total) + 1 - total}',
+          ),
+          16,
+          dim,
+        ),
+      ),
+      if (notice.isNotEmpty) label(notice, 16, gold),
+    ] else
+      label('${t("Bonus rekoru", "Bonus best")}  ${read("bonus.$recordKey")}'),
     if (!extended && friend == 0 && ads.available)
       pad(
         button(
           t('Reklam izle • +10 sn devam et', 'Watch ad • Continue for 10s'),
           () {
-            final old = r;
+            final old = run ?? r;
             ads.watch(() {
-              if (identical(r, old)) bonusRound();
+              if (identical(run ?? r, old)) bonusRound();
             });
           },
           gold,
         ),
       ),
-    button(t('Tekrar', 'Replay'), () => play(selected)),
+
+    if (!extended && total > 0)
+      SelectableText(invite, textAlign: TextAlign.center),
     if (!extended && total > 0)
       pad(
         button(
           t('Arkadaşına ver', 'Pass to a friend'),
-          () => play(selected, challenge: total),
+          () => replay(total),
           violet,
         ),
       ),
@@ -705,9 +744,14 @@ class RushState extends State<Rush>
       icon: const Icon(Icons.share),
       onPressed: () {
         final s =
-            '10 Sec Rush • ${name(selected)} • $total${extended ? " (+10s bonus)" : ""}';
+            '10 Sec Rush • $title • $total${extended ? "" : " • $invite"}${extended ? " (+10s bonus)" : ""}';
         if (defaultTargetPlatform == TargetPlatform.android) {
-          native.invokeMethod<void>('share', s);
+          native.invokeMethod<void>('card', [
+            extended ? "$title +10s" : title,
+            total.toString(),
+            s,
+            tr ? 'Skorumu geç!' : 'Beat my score!',
+          ]);
         } else {
           Clipboard.setData(ClipboardData(text: s));
         }
@@ -729,8 +773,8 @@ class RushState extends State<Rush>
     pad(
       Text(
         t(
-          'Her tur 10 saniye. Geri sayımda ipucunu oku. Doğru seri bonus kazandırır. Hata 5 puan götürür. Rush için üç tur oyna.',
-          'Each round lasts 10 seconds. Read the hint during countdown. Chain hits for bonus points. A miss costs 5 points. Rush combines three rounds.',
+          'Rush’ta her vuruşta bir seçim yap. Daire güvenli. Elmas için çizgiyi altın alanda yakala. Kasa ile puanını koru. Classic’te hata −5.',
+          'One pick per beat. Circle is safe. Hit the diamond when the line enters gold. Bank points before a miss. Classic misses cost 5.',
         ),
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 20, height: 1.6),
@@ -782,13 +826,17 @@ class RushState extends State<Rush>
                     Expanded(
                       child: switch (page) {
                         'intro' => intro(),
-                        'game' => game(),
+                        'game' => run == null ? game() : arena(run!),
+                        'draft' => draft(run!),
+                        'classic' => classics(),
                         'settings' => settings(),
                         'result' => result(),
                         _ => home(),
                       },
                     ),
-                    if (page == 'home') ads.footer(),
+                    if (page == 'home' &&
+                        MediaQuery.sizeOf(context).width >= 320)
+                      ads.footer(),
                   ],
                 ),
               ),

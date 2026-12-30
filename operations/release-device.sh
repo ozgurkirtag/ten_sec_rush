@@ -50,7 +50,7 @@ check() {
   echo "Foreground and rendered $1"
 }
 adb install old.apk
-check baseline 37
+check baseline "${1:-37}"
 adb shell am force-stop "$pkg"
 adb shell mkdir -p "$(dirname "$prefs")"
 adb shell "cat > $prefs" <<'XML'
@@ -63,14 +63,14 @@ adb shell "cat > $prefs" <<'XML'
 XML
 adb shell "chown \$(stat -c %u /data/data/$pkg) $prefs $(dirname "$prefs"); restorecon $prefs"
 adb install -r new.apk
-check upgraded 38
+check upgraded "${2:-38}"
 adb exec-out cat "$prefs" > /tmp/prefs
 grep -q 'flutter.best.pulse.*213' /tmp/prefs
 grep -q 'flutter.xp.*147' /tmp/prefs
 echo 'Upgrade data OK'
 adb uninstall "$pkg"
 adb install new.apk
-check clean 38
-check restart 38
+check clean "${2:-38}"
+check restart "${2:-38}"
 adb logcat -d -b crash > /tmp/crashes
 if grep -q "$pkg" /tmp/crashes; then exit 1; fi
