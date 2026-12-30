@@ -68,7 +68,7 @@ adb exec-out cat "$prefs" > /tmp/prefs
 grep -q 'flutter.best.pulse.*213' /tmp/prefs
 grep -q 'flutter.xp.*147' /tmp/prefs
 echo 'Upgrade data OK'
-if [[ "${2:-38}" == 39 ]]; then bash operations/measure39.sh || echo 'RUSH39 frame sampling unavailable'; fi
+if [[ "${2:-38}" == 39 || "${2:-38}" == 40 ]]; then bash operations/measure39.sh || echo 'RUSH39 frame sampling unavailable'; fi
 adb uninstall "$pkg"
 adb install new.apk
 check clean "${2:-38}"

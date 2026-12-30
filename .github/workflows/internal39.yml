@@ -2,6 +2,11 @@ name: Rush 3 signed internal upgrade (offline only)
 on:
   workflow_dispatch:
     inputs:
+      code:
+        description: Internal build to compare with 38
+        type: choice
+        options: ['39', '40']
+        default: '39'
       run:
         description: Android Build run with signed update candidate
         type: string
@@ -45,7 +50,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run }}
-          name: rush-internal-39
+          name: rush-internal-${{ inputs.code }}
           path: new
       - name: Verify both bundles
         id: verify
@@ -82,7 +87,11 @@ jobs:
             unzip -p "$x.apks" universal.apk > "$x.apk"
           done
       - name: Start emulator and test offline
-        run: bash operations/release-device.sh 38 39
+        env:
+          CODE: ${{ inputs.code }}
+        run: |
+          [[ "$CODE" =~ ^(39|40)$ ]]
+          bash operations/release-device.sh 38 "$CODE"
       - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:

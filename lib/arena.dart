@@ -547,7 +547,7 @@ extension Arena on RushState {
                       c,
                     ),
                   ),
-                  label((a.remaining / 1000).toStringAsFixed(2), 21),
+                  label((a.remaining / 1000).toStringAsFixed(1), 21),
                   label('${a.score + (extended ? original : 0)}', 24, gold),
                 ]),
               ),
@@ -619,7 +619,11 @@ extension Arena on RushState {
                       Positioned.fill(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: box.maxWidth * .085 * a.squeeze,
+                            horizontal:
+                                box.maxWidth *
+                                .085 *
+                                (a.squeeze * 10).round() /
+                                10,
                           ),
                           child: Column(
                             children: [
@@ -629,7 +633,12 @@ extension Arena on RushState {
                                     children: [
                                       for (int i = j * 2; i < j * 2 + 2; i++)
                                         Expanded(
-                                          child: pad(target(a, i, c), 4),
+                                          child: pad(
+                                            RepaintBoundary(
+                                              child: target(a, i, c),
+                                            ),
+                                            4,
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -684,24 +693,11 @@ extension Arena on RushState {
               ),
               SizedBox(
                 height: 24,
-                child: LayoutBuilder(
-                  builder: (_, b) {
-                    Widget band(int left, int width, Color color) => Positioned(
-                      left: left / a.span * b.maxWidth,
-                      width: width / a.span * b.maxWidth,
-                      top: 3,
-                      bottom: 3,
-                      child: ColoredBox(color: color),
-                    );
-                    return Stack(
-                      children: [
-                        band(0, a.span, const Color(0xff24294a)),
-                        band(a.center - 200, 380, gold.withValues(alpha: .58)),
-                        band(a.center - a.width ~/ 2, a.width, gold),
-                        band(a.age, 11, Colors.white),
-                      ],
-                    );
-                  },
+                width: double.infinity,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: TimingBar(a.age, a.span, a.center, a.width),
+                  ),
                 ),
               ),
               SizedBox(
@@ -799,13 +795,9 @@ extension Arena on RushState {
               width: active ? 3 : 1,
               color: color.withValues(alpha: active ? 1 : .38),
             ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                color.withValues(alpha: active ? 0.38 : .08),
-                color.withValues(alpha: .035),
-              ],
+            color: Color.alphaBlend(
+              color.withValues(alpha: active ? .21 : .06),
+              ink,
             ),
           ),
           child: Center(
@@ -939,4 +931,33 @@ class Spark extends CustomPainter {
 
   @override
   bool shouldRepaint(Spark old) => phase != old.phase || color != old.color;
+}
+
+class TimingBar extends CustomPainter {
+  const TimingBar(this.age, this.span, this.center, this.width);
+  final int age, span, center, width;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / span;
+    final brush = Paint();
+    void band(int pos, int duration, Color color) {
+      brush.color = color;
+      canvas.drawRect(
+        Rect.fromLTWH(pos * scale, 3, duration * scale, size.height - 6),
+        brush,
+      );
+    }
+
+    band(0, span, const Color(0xff24294a));
+    band(center - 200, 380, const Color(0xffa38a59));
+    band(center - width ~/ 2, width, gold);
+    band(min(span - 11, age), 11, Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(TimingBar old) =>
+      age != old.age ||
+      span != old.span ||
+      width != old.width ||
+      center != old.center;
 }

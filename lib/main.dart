@@ -86,6 +86,9 @@ class RushState extends State<Rush>
   int seed = 0;
   final ads = BreakAds();
   late Ticker ticker;
+  // Keep frame updates inside the playfield. Do not rebuild the application,
+  // navigator, scaffold, theme or menu on each tick.
+  final frame = ValueNotifier<int>(0);
   String page = 'home';
   Mode selected = Mode.rush;
   late Round r;
@@ -120,7 +123,7 @@ class RushState extends State<Rush>
             finishRun(run!);
           }
         } else {
-          refresh();
+          frame.value++;
         }
         return;
       }
@@ -128,7 +131,7 @@ class RushState extends State<Rush>
         ticker.stop();
         finish();
       } else {
-        setState(() {});
+        frame.value++;
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -155,6 +158,7 @@ class RushState extends State<Rush>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     ticker.dispose();
+    frame.dispose();
     ads.dispose();
     super.dispose();
   }
@@ -813,13 +817,15 @@ class RushState extends State<Rush>
       },
       child: Scaffold(
         body: Container(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment.topRight,
-              radius: 1.4,
-              colors: [accent.withValues(alpha: .11), ink],
-            ),
-          ),
+          decoration: page == 'game'
+              ? const BoxDecoration(color: ink)
+              : BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.topRight,
+                    radius: 1.4,
+                    colors: [accent.withValues(alpha: .11), ink],
+                  ),
+                ),
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -829,7 +835,13 @@ class RushState extends State<Rush>
                     Expanded(
                       child: switch (page) {
                         'intro' => intro(),
-                        'game' => run == null ? game() : arena(run!),
+                        'game' => RepaintBoundary(
+                          child: ValueListenableBuilder<int>(
+                            valueListenable: frame,
+                            builder: (_, _, _) =>
+                                run == null ? game() : arena(run!),
+                          ),
+                        ),
                         'draft' => draft(run!),
                         'classic' => classics(),
                         'settings' => settings(),
