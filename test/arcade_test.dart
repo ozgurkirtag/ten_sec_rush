@@ -19,6 +19,15 @@ void main() {
     expect(a.tap(a.safe, 199), null);
     expect(a.tap(a.safe, 10000), null);
   });
+  test('flash rewards switching away from the diamond', () {
+    final a = game(), b = game();
+    a.tick(2250);
+    b.tick(2250);
+    expect(a.quick, true);
+    a.tap(a.safe, 2250);
+    b.tap(b.risk, b.start + b.center);
+    expect(a.score, greaterThan(b.score));
+  });
   test('bank, miss, timeout and two-second edge', () {
     final a = game();
     a.tap(a.safe, 400);
@@ -92,8 +101,9 @@ void main() {
         };
         a.tap(pad, target);
         b.tap(pad, target);
-        if (a.score != b.score || a.score < 0 || a.hits > 13)
+        if (a.score != b.score || a.score < 0 || a.hits > 13) {
           fail('invariant $i');
+        }
         a.tick(a.start + a.span);
       }
       sums[i % 4] += a.score;

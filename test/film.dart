@@ -74,8 +74,9 @@ void main() {
         for (int i = 0; i < 36; i++) {
           if (mode == Mode.orbit) {
             if (state.ms >= state.r.ready &&
-                (state.r.position(state.ms) - .5).abs() < .13)
+                (state.r.position(state.ms) - .5).abs() < .13) {
               state.hit(0);
+            }
           } else if (i % 9 == 8) {
             state.hit(state.r.target);
           }

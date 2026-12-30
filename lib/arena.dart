@@ -177,8 +177,9 @@ extension Arena on RushState {
     stats(a.hits, a.errors);
     if (total > previous) {
       p.setInt(recordKey, total);
-      if (a.kind == Circuit.ghost)
+      if (a.kind == Circuit.ghost) {
         p.setStringList('trace3', a.log.map((x) => '$x').toList());
+      }
     }
     for (final e in {
       'perfects': a.perfects,
@@ -205,8 +206,9 @@ extension Arena on RushState {
         (a.kind == Circuit.daily && previous < 100 && total >= 100 ? 50 : 0);
     final old = level;
     add('xp', earned);
-    if (level > old && level <= 21)
+    if (level > old && level <= 21) {
       notice = t('Yeni tema • Profil', 'New theme • Profile');
+    }
     p.setInt('peak', max(read('peak'), peak));
     ads.rounds++;
     if (total > 0) sound(2);
@@ -239,10 +241,11 @@ extension Arena on RushState {
       r'R3-([0-9])-([0-9]{1,10})-([0-9]{1,5})\b',
     ).firstMatch(code);
     if (m == null || int.parse(m[3]!) == 0) {
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(t('Geçersiz kod', 'Invalid code'))),
         );
+      }
       return;
     }
     final id = int.parse(m[1]!);
@@ -256,10 +259,11 @@ extension Arena on RushState {
           (kind == Circuit.daily &&
               seed != int.parse(day.replaceAll('-', ''))) ||
           (kind == Circuit.chaos && xp == 0)) {
-        if (context.mounted)
+        if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(t('Görev kapalı', 'Challenge unavailable'))),
           );
+        }
         return;
       }
       runDay = day;
@@ -392,7 +396,7 @@ extension Arena on RushState {
               18,
             ),
           ),
-          label(read('daily3.$day') >= 100 ? '✓' : '+50 XP', 14, gold),
+          label(read('daily3.$day') >= 100 ? 'OK' : '+50 XP', 14, gold),
         ]),
         18,
       ),
@@ -483,7 +487,7 @@ extension Arena on RushState {
             'Chain 3+ adds 3',
           ];
     return list([
-      pad(label('CHAOS   /   ${a.stage} → ${a.stage + 1}', 21, violet)),
+      pad(label('CHAOS   /   ${a.stage} / ${a.stage + 1}', 21, violet)),
       pad(label(t('Gücünü seç', 'Pick a power'), 34)),
       pad(
         label(
@@ -575,8 +579,8 @@ extension Arena on RushState {
                   else
                     label(
                       a.hot
-                          ? '⚡ ${((a.boost - a.now) / 1000).toStringAsFixed(1)}'
-                          : '◆  ${a.perfects}',
+                          ? '${t("ALEV", "BOOST")} ${((a.boost - a.now) / 1000).toStringAsFixed(1)}'
+                          : "${t('Tam', 'Perfect')}  ${a.perfects}",
                       16,
                       c,
                     ),
@@ -591,8 +595,8 @@ extension Arena on RushState {
                         Flexible(child: label('${(-ms / 1000).ceil()}', 80, c)),
                         label(
                           t(
-                            '● Güvenli    ◆ Altında vur',
-                            '● Safe    ◆ Hit on gold',
+                            'Daire güvenli • Elmas altın aralıkta',
+                            'Circle safe • Diamond on gold',
                           ),
                           18,
                         ),
@@ -649,13 +653,15 @@ extension Arena on RushState {
                 height: small ? 22 : 38,
                 child: Center(
                   child: label(
-                    a.warning
-                        ? t('Alan daralıyor → ←', 'Closing in → ←')
+                    a.quick && !a.used
+                        ? t('Şimşeğe hızlı dokun!', 'Tap lightning fast!')
+                        : a.warning
+                        ? t('Alan daralıyor', 'Closing in')
                         : feedback
                         ? (!success
                               ? t('Hata', 'Miss')
                               : a.secret
-                              ? '◆ ● ◆   +7'
+                              ? t('GİZLİ   +7', 'SECRET   +7')
                               : a.perfect
                               ? t('KUSURSUZ', 'PERFECT')
                               : t('İSABET', 'HIT'))
@@ -664,8 +670,8 @@ extension Arena on RushState {
                         : a.used
                         ? t('Sonraki vuruş', 'Next beat')
                         : t(
-                            '● Güvenli    ◆ Altında vur',
-                            '● Safe    ◆ Hit on gold',
+                            'Daire güvenli • Elmas altın aralıkta',
+                            'Circle safe • Diamond on gold',
                           ),
                     18,
                     feedback && !success
@@ -806,9 +812,11 @@ extension Arena on RushState {
             child: FittedBox(
               child: Icon(
                 a.used
-                    ? Icons.more_horiz
+                    ? (success && (safe || risk)
+                          ? Icons.done
+                          : Icons.more_horiz)
                     : safe
-                    ? Icons.circle_outlined
+                    ? (a.quick ? Icons.bolt : Icons.circle_outlined)
                     : risk
                     ? Icons.diamond_outlined
                     : trap
@@ -866,7 +874,7 @@ extension Arena on RushState {
         ),
       ),
       label(
-        'Σ ${read("points3")}    •    ✓ ${read("hits3")}    × ${read("errors3")}',
+        'Σ ${read("points3")}    •    OK ${read("hits3")}    × ${read("errors3")}',
       ),
       pad(label(t('Temalar • Her 200 XP', 'Themes • Every 200 XP'), 20)),
       Wrap(

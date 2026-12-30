@@ -66,8 +66,9 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 3200));
         expect(state.ms, 200);
-        if (m == Mode.pulse)
+        if (m == Mode.pulse) {
           await tester.pump(Duration(milliseconds: state.r.ready));
+        }
         if (m == Mode.math) {
           for (int i = 0; i < 5; i++) {
             await tester.tap(find.text('${state.r.target}').last);

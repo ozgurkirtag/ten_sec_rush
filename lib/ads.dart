@@ -52,11 +52,11 @@ class BreakAds {
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (_) => end(),
-      onAdFailedToShowFullScreenContent: (_, __) => end(),
+      onAdFailedToShowFullScreenContent: (_, _) => end(),
     );
     ad
         .show(
-          onUserEarnedReward: (_, __) {
+          onUserEarnedReward: (_, _) {
             earned = true;
           },
         )
@@ -78,8 +78,9 @@ class BreakAds {
 
   void start(VoidCallback update, bool Function() home) {
     refresh = update;
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android || !live)
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android || !live) {
       return;
+    }
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
       () {

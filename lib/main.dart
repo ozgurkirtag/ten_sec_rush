@@ -98,7 +98,7 @@ class RushState extends State<Rush>
   int feedbackUntil = 0;
   String get day => DateTime.now().toIso8601String().substring(0, 10);
   Mode get daily =>
-      Mode.values[DateTime.parse(day + 'T00:00:00Z').millisecondsSinceEpoch ~/
+      Mode.values[DateTime.parse('${day}T00:00:00Z').millisecondsSinceEpoch ~/
           86400000 %
           5];
   bool get done => p.getString('daily') == day;
@@ -200,8 +200,9 @@ class RushState extends State<Rush>
   }
 
   void sound(int n) {
-    if (enabled('sound') && defaultTargetPlatform == TargetPlatform.android)
+    if (enabled('sound') && defaultTargetPlatform == TargetPlatform.android) {
       native.invokeMethod<void>('tone', [n, volume('fx')]);
+    }
     if (enabled('haptic')) {
       if (p.getBool('strong') == true) {
         HapticFeedback.mediumImpact();
@@ -332,7 +333,7 @@ class RushState extends State<Rush>
               15,
             ),
           ),
-          label(done ? '✓' : '+50 XP', 14, gold),
+          label(done ? 'OK' : '+50 XP', 14, gold),
         ]),
       ),
       () => play(daily),
@@ -414,7 +415,7 @@ class RushState extends State<Rush>
         ])[r.mode.index];
   Widget board() {
     final c = colors[r.mode.index];
-    if (r.mode == Mode.pulse)
+    if (r.mode == Mode.pulse) {
       return tile(
         ms >= r.ready ? mint : pink,
         Center(
@@ -424,7 +425,8 @@ class RushState extends State<Rush>
         ),
         () => hit(0),
       );
-    if (r.mode == Mode.orbit)
+    }
+    if (r.mode == Mode.orbit) {
       return tile(
         c,
         LayoutBuilder(
@@ -449,6 +451,7 @@ class RushState extends State<Rush>
         ),
         () => hit(0),
       );
+    }
     final mem = r.mode == Mode.memory, math = r.mode == Mode.math;
     final values = mem ? List.generate(6, (i) => i) : r.cells;
     final n = math ? 2 : 3;
@@ -556,7 +559,7 @@ class RushState extends State<Rush>
         pad(
           label(
             ms >= 0 && ms < feedbackUntil
-                ? (success ? '✓' : '−5')
+                ? (success ? 'OK' : '−5')
                 : 'LV ${r.tier + 1}',
             22,
             success ? accent : pink,

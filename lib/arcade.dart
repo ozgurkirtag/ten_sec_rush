@@ -65,6 +65,8 @@ class CircuitRun {
   int get age => now - start;
   int get center => span * 2 ~/ 3;
   int get width => 100 + (powers.contains(Power.lens) ? 60 : 0);
+  bool get flashBeat => beat % 5 == 2;
+  bool get quick => flashBeat && age < 420;
   bool get exact => age >= center - width ~/ 2 && age < center + width ~/ 2;
   bool get open => age >= center - 200 && age < center + 180;
   int get window => powers.contains(Power.buffer) ? 2500 : 2000;
@@ -104,8 +106,9 @@ class CircuitRun {
   }
 
   bool choose(Power p) {
-    if (!chaos || stage >= 3 || remaining > 0 || !choices.contains(p))
+    if (!chaos || stage >= 3 || remaining > 0 || !choices.contains(p)) {
       return false;
+    }
     total += bank + pot;
     if (powers.any((a) => a.tag == p.tag)) synergies++;
     powers.add(p);
@@ -185,6 +188,7 @@ class CircuitRun {
     if (red) risks++;
     if (perfect) perfects++;
     int points = (red ? 19 : 10) + min<int>(combo - 1, 5) + (perfect ? 8 : 0);
+    if (quick && !red) points += 21;
     if (powers.contains(Power.prism) && perfect) points += 5;
     if (powers.contains(Power.link) && combo >= 3) points += 3;
     if (powers.contains(Power.interest) && bank > 0) points += 2;

@@ -59,8 +59,9 @@ class Round {
 
   int lock = 0;
   bool? tap(int value, int ms) {
-    if (ms < lock || left(ms) == 0 || (ms < ready && mode != Mode.pulse))
+    if (ms < lock || left(ms) == 0 || (ms < ready && mode != Mode.pulse)) {
       return null;
+    }
     lock = ms + 110;
     final ok = switch (mode) {
       Mode.orbit => (position(ms) - .5).abs() <= radius,
