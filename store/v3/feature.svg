@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs>
+<radialGradient id="bg" cx="80%" cy="40%" r="80%"><stop stop-color="#452885"/><stop offset=".65" stop-color="#161832"/><stop offset="1" stop-color="#090d21"/></radialGradient>
+<linearGradient id="rim"><stop stop-color="#5cfff0"/><stop offset="1" stop-color="#57a8ff"/></linearGradient>
+<linearGradient id="face" x2=".3" y2="1"><stop stop-color="#fff9bf"/><stop offset="1" stop-color="#ff9a38"/></linearGradient>
+</defs>
+<rect width="1024" height="500" fill="url(#bg)"/>
+<g transform="translate(795 245) rotate(-14)" fill="none">
+<circle r="210" stroke="#9577ff" stroke-width="2" opacity=".5"/>
+<circle r="178" stroke="#ac95ff" stroke-width="16" stroke-dasharray="2 15"/>
+<circle r="152" stroke="#50ffd5" opacity=".2" stroke-width="15"/>
+<path d="M-145 47 A152 152 0 1 1 65 138" stroke="url(#rim)" stroke-linecap="round" stroke-width="15"/>
+<path d="M28 168 L0 137 L-28 168Z" fill="#ff639e"/>
+<g stroke="#ffdc6c" stroke-width="5" stroke-linejoin="round"><path fill="url(#face)" d="M-100 -30 L-54 -75 H54 L100 -30 L0 90Z"/><path fill="#ffd873" d="M-100 -30 L-42 -30 L0 90Z M100 -30 L42 -30 L0 90Z"/><path fill="#fff4c3" d="M-42 -30 L0 -75 L42 -30Z"/><path fill="#ff983a" d="M-42 -30 H42 L0 90Z"/></g>
+</g>
+<g transform="translate(134,0) skewX(-12)" font-family="DejaVu Sans" font-weight="bold" letter-spacing="-8">
+<text x="0" y="215" font-size="126" fill="white">10 SEC</text>
+<text x="0" y="364" font-size="175" fill="#50ffd5">RUSH</text>
+</g>
+<path d="M402 392H584 M441 408H535" stroke="#9776ff" stroke-width="6"/>
+<path fill="#ff639e" d="M599 77l6 18 18 6-18 6-6 18-6-18-18-6 18-6Z"/>
+<path fill="#fff" d="M917 339l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+</svg>

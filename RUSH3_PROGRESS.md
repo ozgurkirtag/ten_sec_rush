@@ -1,6 +1,45 @@
-# 10 Sec Rush 3.0.0+39 • Dahili test
-Geri dönüş noktası backup/pre-3-57cff61. Play durum sorgusu 52772591445 ve kod kontrolü 52772690549 üretim 38, internal 35, en yüksek kod 38. Üretime gönderme.
+# 10 Sec Rush 3.0.0+39 • Kirtag Apps
 
-Yeni motor lib/arcade.dart, arayüz lib/arena.dart. Eski skor anahtarları korunuyor. İlk 27 test geçti. Ek testlerde 320×568 ve tablet geçti. Yatay küçük ekranda tekrar düğmesi görünürlüğü için düğme yukarı taşındı. Tüm paket tekrar kontrol ediliyor.
+**Yayın sınırı** Yalnız dahili test. Canlı sürüm, mağaza, gizlilik sitesi ve veri güvenliği formu için son onayı bekle. Ödeme, Ads kampanyası ve başka uygulamalarda işlem yok.
 
-Bekleyenler: Android emülatörü, ana daldan android-release.yml internal minimum_code=39, imzalı sürüm için internal39.yml, Play durumu, mağaza varlıkları, ilke karşılaştırması. release-device.yml eski sürüm içindir, kullanma. Üretim için ayrıca onay gerekli.
+## Kayıtlar ve geri dönüş
+
+- [Başlangıç](https://github.com/ozgurkirtag/ten_sec_rush/tree/backup/pre-3-57cff61) main 57cff61, 2.0.2+38. [Play](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52772591445) üretim 38, internal 35. [En yüksek görünen kod](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52772690549) 38.
+- [Uygulama](https://github.com/ozgurkirtag/ten_sec_rush/commit/2a339a8ab585dc38b451eb98378f94aaf811369a) ve [dahili CI](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52819166718). Android paket adı, imza kaynağı, Play Updates ve WIF aynı. 39 reklam istemeyen internal pakettir. Reklamlı aday için daha yüksek boş kod gerekecektir. 39’u doğrudan üretime yükseltme.
+- 38 yedeğine dönüş gerekiyorsa eski kaynakları ayrı dalda daha yüksek kodla derle, yeni dosyalardaki ayar ve test farklarını kontrol et. Play daha düşük sürüm kodunu güncelleme olarak kabul etmez. Mevcut dağıtımı değiştirme ve veri temizleme yapma.
+- lib/engine.dart Classic. lib/arcade.dart yalnız Dart zaman, skor ve kurallar. lib/arena.dart görünüm, yerel istatistik, kayıt ve geçişler. lib/main.dart ticker ve Classic. Android ses ve kartlar MainActivity.kt içinde. Sesler AudioTrack ile yerel sentez. Kullanıcının paylaştığı görsel cache/cards altında tek dosya. iOS tarafında native üretim, App Store ve reklam entegrasyonu doğrulanmadı.
+- Migrasyon eklemelidir. bestScore, totalScore, best.*, xp, skin, intro, daily, tr, sound ve haptic anahtarlarını silme. Eski best.rush üçlü listeye ait. arc.rush, arc.chaos, arc.ghost, günlük daily3.YYYY-MM-DD, bonus.* ayrı. trace3 yalnız yeni Ghost rekorunda yazılır. records3 son 50 rekoru saklar, profil son 8’i gösterir. Yerel saat ve açık arkadaş kodları hileye dayanıklı sunucu kanıtı değildir.
+
+## Tasarım karşılaştırması
+
+| No | İlke | 2.0.2 | 3.0.0 uygulaması |
+|---|---|---|---|
+| 1 | Risk ve ödül | Yetersiz | Daire 10, elmas 19 taban. Elmas sadece altın aralıkta geçerli. |
+| 2 | Riski sürdür | Eksik | Her isabette 6 güvenli puan. Kasa kalan puanı korur ve seriyi kapatır. Hata kasayı azaltmaz. |
+| 3 | Kombo | Yetersiz | İki saniye dahil, sonrası sıfır. Gösterge ve +5 tavanı. |
+| 4 | Kusursuz zaman | Yetersiz | Merkezin −50 ms dahil, +50 ms hariç aralığı +8. Ses, parçacık ve vurgu. Normal elmas penceresi 380 ms. |
+| 5 | Üçten birini seç | Eksik | Chaos’ta iki arada üç ayrı seçenek. Saat durur. |
+| 6 | Sinerji | Eksik | On güç beş çift. İkinci seçim eşleşme sunar, aynı simge ×1,1. |
+| 7 | Karşı hamle | Yetersiz | Belirli vuruşta erken şimşek +21. Elmas beklemeyi, daire güvenliği ödüllendirir. |
+| 8 | Tek kaynak | Eksik | Turda bir kez enerjiyle +1 saniye veya +22 güvenli puan. Bonus turunda ek süre yok. |
+| 9 | Tehlike uyarısı | Yetersiz | İlk 200 ms işaretler soluk, dokunuş etkisiz. Vuruş sesi ve daralma uyarısı. Dokunmamak puan kaybettirmez. |
+| 10 | Güç patlaması | Eksik | 4 ve 8 seride 1,5 sn ×1,4, renk ve ses. Güçler süre ve çarpanı etkiler. |
+| 11 | Telafi | Eksik | İlk hata sonrası ilk kusursuz vuruş +6. Sonuçta puan değişmez. |
+| 12 | Daralma | Eksik | 5,2 sn uyarıdan sonra 6,5–8,4 sn arası iki yanda en çok %8,5. |
+| 13 | Rekora mesafe | Yetersiz | En iyi skor, ilerleme ve geçmek için gereken net fark. |
+| 14 | Tekrar | Yetersiz | Sonuçta tek tuş. Arcade 400 ms, Classic 450 ms geri sayım. Cihaza bağlı gecikme ayrıca ölçülmeli. |
+| 15 | Kozmetik | Yetersiz | Varsayılan artı 20 renk ve profil simgesi, 200 XP arayla. Rastgele kutu yok. |
+| 16 | Hayalet | Eksik | Sabit 31703 başlangıç değeri, zaman ve skor çiftleri, canlı fark. İlk turda rakip yok. |
+| 17 | Gizli dizi | Eksik | Elmas, güvenli, kusursuz elmas +7. |
+| 18 | Yoğunluk | Yetersiz | 700–1060 ms vuruşlar arasında rahatlama. |
+| 19 | Başarıyla açılım | Eksik | İlk XP ile Chaos ve orada kullanılabilen güçler açılır. Kalıcı beceri avantajı Ghost ve günlük yarışı bozacağı için eklenmedi. |
+| 20 | Etkileşim | Yetersiz | Hız, enerji, çarpanlar ve kasa tek motorda. Normal ve reklamlı kayıtlar ayrıdır. |
+
+Classic’te eski puan dağılımı, sıra, yanlış cevap cezası ve beş oyun kaldı. Yeni arcade puanlarını klasik rekorlarla karşılaştırmak adil olmaz. Chaos üç tur, diğer yeni modlar bir tur. Normal tur 10 saniye. Seviye 50 ile sınırlı, XP birikmeye devam eder. Haftada on puanlı oyun 150 XP, günlük ilk 100 puan 50 XP. Eski günlük görev Classic içinde ayrıca korunur. Kaçırılan güne ceza yok.
+
+## Test kanıtları
+
+- Flutter 3.50.3, Dart 3.14.3. 31 Flutter testi ve sonrasında iki bağımsız çevrimdışı reklam testi. 6 Python Play testi. flutter analyze 0 hata, 0 uyarı, 8 bilgi (Material kullanımdan kalkma bildirimleri ve test çıktısı). Daha önceki menü taşmaları ve yatay tekrar görünürlüğü düzeltildi.
+- test/arcade_test.dart 10.000 turda her adımda değişken ve 37 ms aralıklı saatler eşit sonuç verdi. 2.500’er simülasyonda kusursuz güvenli 281, kusursuz riskli 397, ±270 ms sapma 95,44 ve rastgele hedef 52,45. Sonuncu senaryo merkezde rastgele hedef seçer. Bunlar sentetik puanlardır. Yeni karşı hamle testi erken şimşeğin kusursuz elması geçtiğini denetler. Classic 100.000 giriş 337 ms, bu bir FPS ölçümü değildir.
+- test/circuit_widget_test.dart 320×568, 800×1050, 640×320, arka plana alınca tur iptali, eski anahtarlar, çift dokunma, ödüllü devam, tekrar ve güç seçimi. test/ad_flow_test.dart sahte SDK nesneleri ile atlama, kazanma, geçersiz ve yinelenen olay. Canlı reklama dokunulmadı.
+- Gerçek telefonda ses dengesi, erişilebilirlik okuyucusu, fiziksel çoklu dokunma, 60 FPS, paylaşım alıcıları, reklam ağının doluluğu ve UMP bölge ekranları doğrulanmadı. Oyun büyük yazı ve ekran okuyucu ile ayrıca incelenmeli. test/store_capture.dart gerçek Flutter çizimlerini programlı girdilerle yakalar, harici rakip veya sahte maç üretmez.
