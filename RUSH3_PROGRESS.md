@@ -1,6 +1,6 @@
-# 10 Sec Rush 3.0.0+40 • Kirtag Apps
+# 10 Sec Rush 3.0.0+41 • Kirtag Apps
 
-**Son durum** [Play kontrolü](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) dahili 40, üretim 38. Önceki 39 dahili testinin yerine 40 geçti.
+**41 öncesi durum** [Play kontrolü](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) dahili 40, üretim 38. Önceki 39 dahili testinin yerine 40 geçti.
 
 **Yayın sınırı** Yalnız dahili test. Canlı sürüm, mağaza, gizlilik sitesi ve veri güvenliği formu için son onayı bekle. Ödeme, Ads kampanyası ve başka uygulamalarda işlem yok.
 
@@ -66,7 +66,7 @@ Classic’te eski puan dağılımı, sıra, yanlış cevap cezası ve beş oyun 
 [40 dahili işlem](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52821884496). Bu sürüm için internal39.yml artık code=40 kabul eder. İmzalı çevrimdışı testte 38→40 karşılaştırılmalı. Üretim izni yok. AdMob açık üretim adayı için Play’de uygun sonraki kodu kontrol et.
 
 
-## Son teslim
+## Önceki teslim (40)
 [Google Play sorgusu](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) 30 Aralık 19.26 UTC itibarıyla üretim 38 PUBLISHED ve dahili test 40 PUBLISHED. Kod 39 ara paketti. [İmzalı 40 AAB arşivi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52821884496/artifacts/18269209613). SHA-256 30b5482af9cc69bb13acf762640adee1ee3ca9645992d8e3269a8d9c43fae718. GitHub oturumu gerekebilir. Android min 24, target 36. Son grafikler, çekimler ve video kod 40 ile eşleşir.
 
 **Üretim kontrolü** Dahili 40 reklam isteklerini devre dışı bırakır. Reklamlı sürüm için Play’deki en yüksek kodu tekrar doğrula. Şu anki duruma göre 41 veya üstü gerekir. Eski 36, 37 ve 38 üretim araçları sürüme sabitlenmiştir. Bunlarla üretim gönderme. UMP, fiziksel cihaz, aktif reklam birimleri, yaş grubu, eski Recovery hatası ve politika belgelerini incele. Üretim ve mağaza için son kullanıcı onayı gerekli. Ödeme ve reklam kampanyası işlemi yapılmadı.
@@ -74,3 +74,15 @@ Classic’te eski puan dağılımı, sıra, yanlış cevap cezası ve beş oyun 
 [Son imzalı Android 34 testi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823164840) başarılı. Bundle imzaları doğrulandı, yükleme sertifikaları aynı. Uçak modunda 38’den 40’a yükseltme, örnek Classic rekor ve XP koruması, temiz kurulum, açılış, yeniden başlatma ve çökme günlüğü denetimi geçti. Test verisi sentetikti. Gerçek kullanıcı verisi okunmadı.
 
 Aktif turda 4,475 saniyede 126 kare aralığı ölçüldü. Kod 40 ortalama 28,2 FPS, ortanca 35,81 ms ve p95 57,66 ms. Aynı SwiftShader emülatör ayarlarında kod 39 ortalama 13,6 FPS idi. Ölçüm betiği eski RUSH39 günlük etiketini koruyor, paket kontrolü kod 40 gösteriyor. Ayrı CI makinelerinde kısa örnekler alındı. Artışın tamamını kod değişikliğine bağlamak mümkün değil. 60 FPS doğrulanmadı. Üretimden önce fiziksel düşük ve orta segment cihazlarda dokunma gecikmesini ve zamanlama doğruluğunu ölçün.
+
+## 3.0.0+41 • Üretim adayı kontrolleri
+
+[Kaynak](https://github.com/ozgurkirtag/ten_sec_rush/commit/4cef322) • [Derleme](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52825969187) • [Android oynanış](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52825976081) • [İzin testi](https://github.com/ozgurkirtag/ten_sec_rush/commit/8603d46)
+
+- Flutter analizinde hata ve uyarı yok. 9 bilgi notu (eski Material içe aktarımları ve simülasyon konsol çıktısı). Derleme öncesi 38 Flutter testi geçti. Sonradan eklenen çevrimdışı UMP testi ve her iki dilin ekran yakalama testleri de geçti.
+- Classic, Rush, Chaos, Ghost ve Daily için çevrimdışı senaryolar. Eski rekorlar, bonus ayrımı, günlük ödülün tek sefer verilmesi, oyuna dönüş ve çoklu dokunma kontrol edildi. 50 seviye eşiği, 30 rozetin kapalı ve açılmış durumları, 20 tema ve başlangıç rengi, 10 gücün etkileri test verisiyle kontrol edildi. Bütün rozetlerin sıfırdan elle kazanıldığı bir oturum yapılmadı.
+- Perfect artık son çizilen kare yerine dokunma zamanını kullanıyor. 15, 30, 60, 90 ve 120 Hz zaman çizelgeleriyle 100 ms pencerenin iki sınırı ve gecikmiş olaylar test edildi. Yalnız vurulan hedef işaretlenir. Değişmeyen hedefler kareler arasında yeniden kullanılır. İlk anlatımda çarpı ve elmasın anlamı açıklandı. Tek dokunuşla tekrar testinde 500 ms içinde oynanabilir duruma geçildi.
+- 10.000 tur simülasyonunda güvenli kusursuz 281, riskli kusursuz 397, zamanlama sapmalı 95,44 ve rastgele 52,45 ortalama puan. Enerji bir kez +1 saniye veya +22 puan. Seri penceresi normalde 2 saniye. Skor ve süre ekonomisi korunuyor.
+- Android paylaşım kanalına giden kod ve skor test edildi. Hedef sosyal uygulamanın metni veya PNG’yi kabul etmesi cihaza bağlı. 16 mağaza PNG’si ve 14,4 saniyelik video güncel uygulama görüntülerinden yeniden üretildi. İki dilde başlık, açıklamalar ve notlar uzunluk sınırları içinde. Canlı sayfa 3.0 hayalet verileri ve kod paylaşımı için store/v3/privacy.html ile eşleştirilmeli. Data Safety taslağı güncel, Console formu bağımsız doğrulanmadı.
+- Reklamlı 41 için test cihazı kaydı veya uçak modu kullanın. Yalnız ana menüde 320×50 banner, sonuçtan menüye dönüşte hem 5 oyun hem 180 saniye şartıyla geçiş, isteğe bağlı sonuç ekranında ödüllü +10 saniye. İzin hatası, ret, izin, geri çekme, erken kapatma ve çift ödül testlerinde SDK çağrıları yerelde taklit edildi. Gerçek reklam doluluğu, bölgesel izin mesajları, cihaz gecikmesi ve fiziksel telefonda 60 FPS doğrulanmadı.
+- [Play tanısı](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52826362047) 4869748132389906034 işlemi GENERATION_FAILED durumunda. 2, 3, 5, 6, 10, 12, 36 için generatedApks sorgularında bu işleme ait modül listelenmedi. API kök neden veya yeniden deneme sunmuyor. Güvenlik ayarı ve eski hedefler korunuyor. Play desteği için paket adı com.kirtagapps.tensecrush, işlem kimliği ve bu sürüm listesi kullanılabilir. Kod 38 uygulama içi güncelleme yolu ayrı çalışır.
