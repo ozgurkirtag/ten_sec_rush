@@ -1,4 +1,6 @@
-# 10 Sec Rush 3.0.0+39 • Kirtag Apps
+# 10 Sec Rush 3.0.0+40 • Kirtag Apps
+
+**Son durum** [Play kontrolü](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) dahili 40, üretim 38. Önceki 39 dahili testinin yerine 40 geçti.
 
 **Yayın sınırı** Yalnız dahili test. Canlı sürüm, mağaza, gizlilik sitesi ve veri güvenliği formu için son onayı bekle. Ödeme, Ads kampanyası ve başka uygulamalarda işlem yok.
 
@@ -62,3 +64,13 @@ Classic’te eski puan dağılımı, sıra, yanlış cevap cezası ve beş oyun 
 [373916d](https://github.com/ozgurkirtag/ten_sec_rush/commit/373916d) oyun saatinin yeniden oluşturduğu widget ağacını daralttı. Hedefler ayrı RepaintBoundary, zaman çizgisi CustomPainter, oyun alanı düz renk, zaman göstergesi onda bir saniye. İç saat ve puanlar milisaniye kullanıyor. 34 Flutter testi tek koşuda geçti. Statik analiz 8 bilgi, 0 hata ve 0 uyarı. 100 bin Classic girdisi 452 ms.
 
 [40 dahili işlem](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52821884496). Bu sürüm için internal39.yml artık code=40 kabul eder. İmzalı çevrimdışı testte 38→40 karşılaştırılmalı. Üretim izni yok. AdMob açık üretim adayı için Play’de uygun sonraki kodu kontrol et.
+
+
+## Son teslim
+[Google Play sorgusu](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) 30 Aralık 19.26 UTC itibarıyla üretim 38 PUBLISHED ve dahili test 40 PUBLISHED. Kod 39 ara paketti. [İmzalı 40 AAB arşivi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52821884496/artifacts/18269209613). SHA-256 30b5482af9cc69bb13acf762640adee1ee3ca9645992d8e3269a8d9c43fae718. GitHub oturumu gerekebilir. Android min 24, target 36. Son grafikler, çekimler ve video kod 40 ile eşleşir.
+
+**Üretim kontrolü** Dahili 40 reklam isteklerini devre dışı bırakır. Reklamlı sürüm için Play’deki en yüksek kodu tekrar doğrula. Şu anki duruma göre 41 veya üstü gerekir. Eski 36, 37 ve 38 üretim araçları sürüme sabitlenmiştir. Bunlarla üretim gönderme. UMP, fiziksel cihaz, aktif reklam birimleri, yaş grubu, eski Recovery hatası ve politika belgelerini incele. Üretim ve mağaza için son kullanıcı onayı gerekli. Ödeme ve reklam kampanyası işlemi yapılmadı.
+
+[Son imzalı Android 34 testi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823164840) başarılı. Bundle imzaları doğrulandı, yükleme sertifikaları aynı. Uçak modunda 38’den 40’a yükseltme, örnek Classic rekor ve XP koruması, temiz kurulum, açılış, yeniden başlatma ve çökme günlüğü denetimi geçti. Test verisi sentetikti. Gerçek kullanıcı verisi okunmadı.
+
+Aktif turda 4,475 saniyede 126 kare aralığı ölçüldü. Kod 40 ortalama 28,2 FPS, ortanca 35,81 ms ve p95 57,66 ms. Aynı SwiftShader emülatör ayarlarında kod 39 ortalama 13,6 FPS idi. Ölçüm betiği eski RUSH39 günlük etiketini koruyor, paket kontrolü kod 40 gösteriyor. Ayrı CI makinelerinde kısa örnekler alındı. Artışın tamamını kod değişikliğine bağlamak mümkün değil. 60 FPS doğrulanmadı. Üretimden önce fiziksel düşük ve orta segment cihazlarda dokunma gecikmesini ve zamanlama doğruluğunu ölçün.
