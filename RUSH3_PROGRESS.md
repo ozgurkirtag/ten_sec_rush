@@ -1,8 +1,8 @@
 # 10 Sec Rush 3.0.0+41 • Kirtag Apps
 
-**Güncel durum** [Play sorgusu](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52894059732) dahili 41, üretim 38. Son kalite sonuçları belgenin sonunda.
+**Güncel durum** 31 Aralık 2026 saat 07.00 TSİ. [Üretim gönderimi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52897853842) Play Console’da 3.0.0 (41) tam dağıtım ve mağaza girişleri incelemede. Yönetilen yayınlama kapalı. Son canlı doğrulama 38. [Performans karşılaştırması](operations/performance41.md).
 
-**41 öncesi durum** [Play kontrolü](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) dahili 40, üretim 38. Önceki 39 dahili testinin yerine 40 geçti.
+**Kapsam** 41 onaylı paket tekrar derlenmeden gönderildi. İki dil, ikon, tanıtım görseli ve 16 ekran görüntüsü API üzerinden doğrulandı. Gizlilik sayfası yayında. Veri Güvenliği beyanı kontrol edildi ve uyumlu olduğundan yeniden gönderilmedi. Aşağıdaki önceki aşamaların durumları tarihseldir.
 
 **Yayın sınırı** Yalnız dahili test. Canlı sürüm, mağaza, gizlilik sitesi ve veri güvenliği formu için son onayı bekle. Ödeme, Ads kampanyası ve başka uygulamalarda işlem yok.
 
