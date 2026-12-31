@@ -143,7 +143,7 @@ extension Arena on RushState {
       ('bursts', 'Çoklu satır', 'Multi-clear', 3),
       ('secrets', 'İlk hedef', 'First goal', 1),
       ('boosts', 'Devam', 'Continue', 4),
-      ('extensions', 'Blok serisi', 'Block streak', 4),
+      ('extensions', 'Puanlı tur', 'Scoring round', 4),
       ('comebacks', 'İkili hedef', 'Two goals', 2),
       ('synergies', 'İlk satır', 'First line', 1),
       ('clean', 'Hatasız 7+', 'Clean 7+', 1),

@@ -50,6 +50,7 @@ void main() {
       expect(r.progress, 5);
       expect(r.weekly, 25);
       expect(r.wallet.board!.piece, saved.board!.piece);
+      await t.pump(const Duration(seconds: 6));
       await t.pumpAndSettle();
     },
   );

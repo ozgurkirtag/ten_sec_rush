@@ -185,15 +185,9 @@ class Blocks {
         a.length != 9 ||
         a.skip(3).any((v) => v < 0) ||
         a[3] > 3 ||
-        a[2] < -1 ||
-        [
-          ...b.bag,
-          b.next,
-          b.piece,
-          b.held + 1,
-        ].any((v) => v < 0 || v >= shapes.length + (v == b.held + 1 ? 1 : 0)) ||
-        b.next >= shapes.length ||
-        b.bag.any((v) => v >= shapes.length) ||
+        b.held < -1 ||
+        b.held >= shapes.length ||
+        [...b.bag, b.next, b.piece].any((v) => v < 0 || v >= shapes.length) ||
         b.x >= w ||
         b.y >= h)
       throw const FormatException();

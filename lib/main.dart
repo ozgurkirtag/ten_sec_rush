@@ -75,6 +75,7 @@ class RushState extends State<Rush>
   late Wallet wallet;
   Tilt tilt = Tilt(1);
   Blocks get blocks => wallet.board ??= Blocks();
+  int ballXp = 0;
   int lastTick = 0, fall = 0, song = 0, chime = 0, flash = 0, rolling = 0;
   Vec force = const Vec(0, 0), raw = const Vec(0, 0);
   bool touching = false,

@@ -596,7 +596,9 @@ extension Twin on RushState {
           final v = wallet.win(tilt.level);
           earned = v;
           if (v > 0) {
+            final before = xp;
             reward(25 + tilt.level ~/ 2, score: v, ball: 1);
+            ballXp = xp - before;
             add('points3', v);
             record('Tilt Ball  #${tilt.level}', v);
           }
@@ -711,7 +713,7 @@ extension Twin on RushState {
       pad(
         label(
           earned > 0
-              ? '+$earned  •  +${25 + tilt.level ~/ 2} XP'
+              ? '+$earned  •  +${ballXp} XP'
               : t('Tamamlanmış parkur', 'Already cleared'),
           20,
           blue,
