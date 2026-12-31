@@ -1,5 +1,7 @@
 # 10 Sec Rush 3.0.0+41 • Kirtag Apps
 
+**Güncel durum** [Play sorgusu](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52894059732) dahili 41, üretim 38. Son kalite sonuçları belgenin sonunda.
+
 **41 öncesi durum** [Play kontrolü](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52823171127) dahili 40, üretim 38. Önceki 39 dahili testinin yerine 40 geçti.
 
 **Yayın sınırı** Yalnız dahili test. Canlı sürüm, mağaza, gizlilik sitesi ve veri güvenliği formu için son onayı bekle. Ödeme, Ads kampanyası ve başka uygulamalarda işlem yok.
@@ -86,3 +88,15 @@ Aktif turda 4,475 saniyede 126 kare aralığı ölçüldü. Kod 40 ortalama 28,2
 - Android paylaşım kanalına giden kod ve skor test edildi. Hedef sosyal uygulamanın metni veya PNG’yi kabul etmesi cihaza bağlı. 16 mağaza PNG’si ve 14,4 saniyelik video güncel uygulama görüntülerinden yeniden üretildi. İki dilde başlık, açıklamalar ve notlar uzunluk sınırları içinde. Canlı sayfa 3.0 hayalet verileri ve kod paylaşımı için store/v3/privacy.html ile eşleştirilmeli. Data Safety taslağı güncel, Console formu bağımsız doğrulanmadı.
 - Reklamlı 41 için test cihazı kaydı veya uçak modu kullanın. Yalnız ana menüde 320×50 banner, sonuçtan menüye dönüşte hem 5 oyun hem 180 saniye şartıyla geçiş, isteğe bağlı sonuç ekranında ödüllü +10 saniye. İzin hatası, ret, izin, geri çekme, erken kapatma ve çift ödül testlerinde SDK çağrıları yerelde taklit edildi. Gerçek reklam doluluğu, bölgesel izin mesajları, cihaz gecikmesi ve fiziksel telefonda 60 FPS doğrulanmadı.
 - [Play tanısı](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52826362047) 4869748132389906034 işlemi GENERATION_FAILED durumunda. 2, 3, 5, 6, 10, 12, 36 için generatedApks sorgularında bu işleme ait modül listelenmedi. API kök neden veya yeniden deneme sunmuyor. Güvenlik ayarı ve eski hedefler korunuyor. Play desteği için paket adı com.kirtagapps.tensecrush, işlem kimliği ve bu sürüm listesi kullanılabilir. Kod 38 uygulama içi güncelleme yolu ayrı çalışır.
+
+## 41 • Play doğrulaması ve karar
+
+[Google Play durumu](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52894059732) 31 Aralık 2026 03.28 UTC. Dahili test 41 PUBLISHED. Üretim 38 PUBLISHED. Eski uyarı başarısız. Üretime gönderim yapılmadı.
+
+[İmzalı paket](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52825969187/artifacts/18271447887) com.kirtagapps.tensecrush 3.0.0+41, target 36, LIVE_ADS açık. Uygulama ve üç reklam birimi denetlendi. Konum izinleri yok. SHA-256 f57f6a7dbd820ee7edd5600bfe6201a016da711af48dbd2ea6815628db5e7ffb.
+
+[Çevrimdışı yükseltme ve dahili yükleme](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/52827214763) Android 34 emülatöründe 38 ve 41 imzaları doğrulandı ve yükleme sertifikaları aynı. Test APK’ları AAB’lerden üretildi. 38 → 41 testinde örnek rekor ve XP korundu. Temiz kurulum, yeniden açılış ve çökme günlüğü kontrolü geçti. Android 35 entegrasyonu Classic oyunları ve karışık turu tamamladı. Diğer dört modda giriş ve isabet sınandı. Tam tur ve seçim akışlarını Flutter testleri kapsıyor.
+
+SwiftShader emülatöründe 5,512 saniye boyunca 116 kare aralığı ölçüldü. Ortalama 21,0 FPS, ortanca 47,17 ms ve p95 71,56 ms. Ölçüm betiğindeki RUSH39 sabit log etiketidir. Kurulu sürüm 41’dir. Önceki 40 örneğinin 28,2 FPS değerinden düşük. Farklı sanal makinelerdeki tek örnekler cihaz performansı veya kesin gerileme kanıtı değildir. Üretimden önce fiziksel telefonda Rush ve Chaos için akıcılığı ve dokunma gecikmesini kontrol edin. Çevrimiçi reklam sınaması sadece AdMob test cihazında yapılmalı.
+
+Ek harcama 0 TL. Canlı mağaza, diğer uygulamalar ve Google Ads değişmedi.
