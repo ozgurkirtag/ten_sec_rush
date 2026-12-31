@@ -6,6 +6,7 @@ import 'package:ten_sec_rush/main.dart';
 import 'package:ten_sec_rush/engine.dart';
 
 import 'package:ten_sec_rush/ads.dart';
+import 'package:ten_sec_rush/relax.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,14 @@ void main() {
     }
 
     await tester.pumpAndSettle();
+    expect(BreakAds.testing, true);
+    for (var i = 0; i < 20 && state.ads.banner == null; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    void adState() => debugPrint(
+      'RUSH_CHECK SAMPLES banner=${state.ads.banner != null} interstitial=${state.ads.full != null} reward=${state.ads.available} error=${state.ads.diagnostic}',
+    );
+    adState();
     await capture('home');
     await tester.ensureVisible(find.text('Challenge'));
     await tester.pumpAndSettle();
@@ -88,6 +97,15 @@ void main() {
     state.newBall(12);
     await tester.pump();
     await capture('tilt');
+    adState();
+    debugPrint('RUSH_CHECK sensor=${state.sensor}');
+    final start = state.tilt.pos;
+    state.touching = true;
+    state.force = const Vec(0, -.8);
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(state.tilt.pos.y, lessThan(start.y));
     state.go('home');
     await tester.pumpAndSettle();
   }, timeout: const Timeout(Duration(minutes: 7)));
