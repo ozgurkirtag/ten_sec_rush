@@ -71,8 +71,9 @@ jobs:
       - name: Compare identical offline emulator conditions
         run: |
           set -euo pipefail
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ab.jks" -alias local -storepass android -keypass android -keyalg RSA -dname "CN=Offline Comparison" -validity 1
           for x in old new; do
-            java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal
+            java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal --ks="$RUNNER_TEMP/ab.jks" --ks-key-alias=local --ks-pass=pass:android --key-pass=pass:android
             unzip -p "$x.apks" universal.apk > "$x.apk"
           done
           bash operations/compare.sh
