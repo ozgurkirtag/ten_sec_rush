@@ -51,7 +51,7 @@ jobs:
         run: |
           [[ "$FLOOR" =~ ^[0-9]+$ ]]
           code=$((13 + GITHUB_RUN_NUMBER))
-          if [[ "$GITHUB_REF_NAME" == rush-v4 ]]; then code=42; fi
+          if [[ "$GITHUB_REF_NAME" == rush-v4 ]]; then code=43; fi
           if (( FLOOR > code )); then code=$FLOOR; fi
           (( code <= 2100000000 ))
           echo "code=$code" >> "$GITHUB_OUTPUT"

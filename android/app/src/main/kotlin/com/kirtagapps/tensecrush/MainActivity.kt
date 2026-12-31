@@ -37,16 +37,21 @@ class MainActivity : FlutterActivity() {
                 val sensor=sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
                 if(sensor==null){sink.endOfStream();return}
                 val feed=object:SensorEventListener{
+                    var lastSample=0L
                     override fun onAccuracyChanged(s:Sensor?,accuracy:Int){}
                     override fun onSensorChanged(e:SensorEvent){
+                        if(lastSample>0L && e.timestamp-lastSample<15000000L)return
+                        val delta=if(lastSample==0L)0.02 else (e.timestamp-lastSample)*1e-9
+                        lastSample=e.timestamp
                         val x=e.values[0].toDouble()
                         val y=e.values[1].toDouble()
-                        sink.success(when(windowManager.defaultDisplay.rotation){
+                        val axes=when(windowManager.defaultDisplay.rotation){
                             1->listOf(y,x)
                             2->listOf(x,-y)
                             3->listOf(-y,-x)
                             else->listOf(-x,y)
-                        })
+                        }
+                        sink.success(axes+delta)
                     }
                 }
                 listener=feed

@@ -527,6 +527,7 @@ extension Twin on RushState {
                   force = tilt.sensor(
                     raw,
                     [.68, 1.0, 1.45][(p.getInt('sense') ?? 1).clamp(0, 2)],
+                    value.length > 2 ? (value[2] as num).toDouble() : .02,
                   );
               },
               onError: (Object e) {
@@ -790,22 +791,57 @@ extension Twin on RushState {
             label('♥ ${wallet.lives}', 18, pink),
           ]),
         );
-        Widget boardView() => RepaintBoundary(
-          child: ValueListenableBuilder<int>(
-            valueListenable: frame,
-            builder: (_, _, _) => CustomPaint(
-              painter: BoardArt(
-                b,
-                tilt,
-                accent,
-                read('skin'),
-                flash,
-                p.getBool('marks') == true,
-              ),
-              size: Size.infinite,
-            ),
-          ),
-        );
+        Widget boardView() => block
+            ? RepaintBoundary(
+                child: ValueListenableBuilder<int>(
+                  valueListenable: frame,
+                  builder: (_, _, _) => CustomPaint(
+                    painter: BoardArt(
+                      b,
+                      tilt,
+                      accent,
+                      read('skin'),
+                      flash,
+                      p.getBool('marks') == true,
+                    ),
+                    size: Size.infinite,
+                  ),
+                ),
+              )
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      isComplex: true,
+                      painter: BoardArt(
+                        null,
+                        tilt,
+                        accent,
+                        read('skin'),
+                        0,
+                        false,
+                      ),
+                    ),
+                  ),
+                  LayoutBuilder(
+                    builder: (_, dims) {
+                      final u = dims.maxWidth / 10;
+                      return Flow(
+                        delegate: RollPosition(tilt, frame, u),
+                        children: [
+                          RepaintBoundary(
+                            child: CustomPaint(
+                              size: Size.square(u),
+                              painter: Marble(accent),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              );
         final field = Center(
           child: AspectRatio(
             aspectRatio: block ? 9 / 15 : 10 / 14,
@@ -1231,10 +1267,45 @@ class BoardArt extends CustomPainter {
           c.drawLine(p + Offset(-q, q), p + Offset(q, -q), pen);
         }
       }
-      sphere(c, at(tilt.pos), u * Tilt.radius, hue);
     }
   }
 
   @override
-  bool shouldRepaint(BoardArt old) => true;
+  bool shouldRepaint(BoardArt old) =>
+      block != null || old.block != null || old.tilt != tilt || old.hue != hue;
+}
+
+class RollPosition extends FlowDelegate {
+  final Tilt tilt;
+  final double unit;
+  RollPosition(this.tilt, Listenable signal, this.unit)
+    : super(repaint: signal);
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints c) =>
+      BoxConstraints.tight(Size.square(unit));
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final pos = tilt.pos;
+    context.paintChild(
+      0,
+      transform: Matrix4.translationValues(
+        (pos.x - .5) * unit,
+        (pos.y - .5) * unit,
+        0,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(RollPosition old) => old.tilt != tilt || old.unit != unit;
+}
+
+class Marble extends CustomPainter {
+  final Color color;
+  Marble(this.color);
+  @override
+  void paint(Canvas c, Size s) =>
+      sphere(c, s.center(Offset.zero), s.width * Tilt.radius, color);
+  @override
+  bool shouldRepaint(Marble old) => color != old.color;
 }

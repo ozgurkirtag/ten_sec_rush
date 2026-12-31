@@ -278,9 +278,10 @@ class Tilt {
     filtered = velocity = const Vec(0, 0);
   }
 
-  Vec sensor(Vec v, double gain) {
+  Vec sensor(Vec v, double gain, [double elapsed = .02]) {
     final raw = v - zero;
-    filtered = filtered * .78 + raw * .22;
+    final keep = exp(-elapsed.clamp(.005, .08) / .046);
+    filtered = filtered * keep + raw * (1 - keep);
     double axis(double x) =>
         x.abs() < .13 ? 0.0 : (x * gain / 3.6).clamp(-1.0, 1.0);
     return Vec(axis(filtered.x), axis(filtered.y));
@@ -288,18 +289,32 @@ class Tilt {
 
   void step(double dt, Vec force) {
     if (status != 0) return;
-    double x = pos.x, y = pos.y;
-    for (double left = dt.clamp(0.0, .15); left > 0; left -= 1 / 120) {
-      final h = min(left, 1 / 120);
-      final drag = exp(-3.9 * h);
-      var vx = (velocity.x * drag + force.x * 30 * h).clamp(-7.0, 7.0);
-      var vy = (velocity.y * drag + force.y * 30 * h).clamp(-7.0, 7.0);
-      bool free(double a, double b) =>
-          a >= radius &&
-          a <= 10 - radius &&
-          b >= radius &&
-          b <= 14 - radius &&
-          !walls.any((w) => near(Vec(a, b), w, radius));
+    var x = pos.x, y = pos.y, vx = velocity.x, vy = velocity.y;
+    bool free(double a, double b) {
+      if (a < radius || a > 10 - radius || b < radius || b > 14 - radius)
+        return false;
+      for (final wall in walls) {
+        if (b > wall.top - radius &&
+            b < wall.bottom + radius &&
+            a > wall.left - radius &&
+            a < wall.right + radius)
+          return false;
+      }
+      return true;
+    }
+
+    bool inside(Vec target, double r) {
+      final dx = x - target.x, dy = y - target.y;
+      return dx * dx + dy * dy < r * r;
+    }
+
+    const interval = 1 / 120;
+    final friction = exp(-3.9 * interval);
+    for (double left = dt.clamp(0.0, .15); left > 1e-10; left -= interval) {
+      final h = min(left, interval);
+      final drag = h == interval ? friction : exp(-3.9 * h);
+      vx = (vx * drag + force.x * 30 * h).clamp(-7.0, 7.0);
+      vy = (vy * drag + force.y * 30 * h).clamp(-7.0, 7.0);
       if (free(x + vx * h, y)) {
         x += vx * h;
       } else {
@@ -310,17 +325,22 @@ class Tilt {
       } else {
         vy *= -.28;
       }
-      velocity = Vec(vx, vy);
-      pos = Vec(x, y);
-      if (pos.distanceTo(goal) < .49) {
+      if (inside(goal, .49)) {
         status = 1;
         break;
       }
-      if (holes.any((a) => a.distanceTo(pos) < .42)) {
-        status = -1;
-        break;
+      for (final hole in holes) {
+        if (inside(hole, .42)) {
+          status = -1;
+          break;
+        }
       }
+      if (status != 0) break;
     }
+    if (force.x == 0 && vx.abs() < .015) vx = 0;
+    if (force.y == 0 && vy.abs() < .015) vy = 0;
+    velocity = Vec(vx, vy);
+    pos = Vec(x, y);
   }
 }
 

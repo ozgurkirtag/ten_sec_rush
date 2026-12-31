@@ -52,6 +52,7 @@ class BreakAds {
             ad.dispose();
             return;
           }
+          if (testing) debugPrint('SAMPLE rewarded loaded');
           reward = ad;
           rewardAt = clock.elapsed.inSeconds;
           refresh();
@@ -80,12 +81,16 @@ class BreakAds {
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) {
+        if (testing) debugPrint("SAMPLE rewarded shown");
+      },
       onAdDismissedFullScreenContent: (_) => end(),
       onAdFailedToShowFullScreenContent: (_, _) => end(),
     );
     ad
         .show(
           onUserEarnedReward: (_, _) {
+            if (testing) debugPrint('SAMPLE earned');
             earned = true;
           },
         )
@@ -154,9 +159,16 @@ class BreakAds {
         PrivacyOptionsRequirementStatus.required;
     refresh();
     if (!await info.canRequestAds()) return;
-    await MobileAds.instance.initialize();
+    try {
+      await MobileAds.instance.initialize().timeout(
+        const Duration(seconds: 35),
+      );
+    } catch (_) {
+      failed('sdk', -1, id, load);
+      return;
+    }
     if (closed || generation != id) return;
-    await loadBanner(id);
+    unawaited(loadBanner(id));
     preload(id);
     prepareReward(id);
   }
@@ -188,6 +200,7 @@ class BreakAds {
             ad.dispose();
             return;
           }
+          if (testing) debugPrint('SAMPLE banner loaded');
           banner = ad as BannerAd;
           refresh();
         },
@@ -222,6 +235,9 @@ class BreakAds {
           }
 
           ad.fullScreenContentCallback = FullScreenContentCallback(
+            onAdShowedFullScreenContent: (_) {
+              if (testing) debugPrint("SAMPLE interstitial shown");
+            },
             onAdDismissedFullScreenContent: end,
             onAdFailedToShowFullScreenContent: (a, e) => end(a),
           );

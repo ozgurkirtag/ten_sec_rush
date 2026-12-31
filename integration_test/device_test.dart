@@ -33,6 +33,16 @@ void main() {
     );
     adState();
     await capture('home');
+    expect(state.ads.banner, isNotNull);
+    expect(find.byType(SafeBanner), findsOneWidget);
+    final footer = tester.getRect(find.byType(SafeBanner));
+    debugPrint(
+      'RUSH_CHECK slot=$footer banner=${state.ads.banner!.size.height}',
+    );
+    expect(
+      footer.height,
+      greaterThanOrEqualTo(state.ads.banner!.size.height + 16),
+    );
     await tester.ensureVisible(find.text('Challenge'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Challenge'));
@@ -43,11 +53,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(card);
       await tester.pump();
+      expect(state.page, 'guide');
       expect(state.r.mode, m);
       state.start();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 3200));
       await capture(m.name);
+      expect(tester.getRect(find.byType(SafeBanner)), footer);
       final r = state.r;
       for (int i = 0; i < 100 && state.page == 'game'; i++) {
         if (state.ms >= r.ready &&
@@ -97,6 +109,7 @@ void main() {
     state.newBall(12);
     await tester.pump();
     await capture('tilt');
+    expect(tester.getRect(find.byType(SafeBanner)), footer);
     adState();
     debugPrint('RUSH_CHECK sensor=${state.sensor}');
     final start = state.tilt.pos;
@@ -108,5 +121,30 @@ void main() {
     expect(state.tilt.pos.y, lessThan(start.y));
     state.go('home');
     await tester.pumpAndSettle();
-  }, timeout: const Timeout(Duration(minutes: 7)));
+    // Only in the emulator integration binary and only with sample units.
+    expect(BreakAds.testing, true);
+    expect(BreakAds.live, false);
+    final ads = state.ads;
+    expect(ads.full, isNotNull);
+    expect(ads.available, true);
+    ads.rounds = 5;
+    ads.lastBreak = -180;
+    ads.breakTime();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 23));
+    });
+    await tester.pump();
+    expect(state.page, 'home');
+    final lives = state.wallet.lives;
+    final watch = find.text('Watch ad • +1 life');
+    await tester.ensureVisible(watch);
+    await tester.pumpAndSettle();
+    await tester.tap(watch);
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 55));
+    });
+    await tester.pump();
+    debugPrint('RUSH_CHECK life before=$lives after=${state.wallet.lives}');
+    expect(state.wallet.lives, lives + 1);
+  }, timeout: const Timeout(Duration(minutes: 9)));
 }
