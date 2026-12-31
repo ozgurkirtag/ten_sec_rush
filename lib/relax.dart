@@ -378,7 +378,6 @@ class Wallet {
     if (level < 1 || level > 50 || !cleared.add(level)) return 0;
     final v = 100 + level * 5;
     ballScore += v;
-    points(v);
     return v;
   }
 

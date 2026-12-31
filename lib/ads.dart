@@ -250,7 +250,6 @@ class BreakAds {
     }
     rounds = 0;
     relaxRounds = 0;
-    lastBreak = clock.elapsed.inSeconds;
     // Keep the cache-age clock monotonic across interstitials.
     lastBreak = clock.elapsed.inSeconds;
     ad.show().catchError((Object _) {
