@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#090d21"/>
+<defs>
+<radialGradient id="glow" cx=".7" cy=".4" r=".65"><stop stop-color="#253079"/><stop offset="1" stop-color="#090d21"/></radialGradient>
+<radialGradient id="ball" cx=".32" cy=".2" r=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#ff77b6"/><stop offset="1" stop-color="#cf2276"/></radialGradient>
+</defs><rect width="512" height="512" fill="url(#glow)"/>
 <g fill="none" stroke-linecap="round">
 <path d="M 84 185 A 188 188 0 0 1 392 123" stroke="#50ffd5" stroke-width="23"/>
 <path d="M 431 188 A 188 188 0 0 1 199 435" stroke="#8d74ff" stroke-width="23"/>
-<path d="M 141 403 L 108 370" stroke="#ff639e" stroke-width="23"/>
+<circle cx="417" cy="153" r="30" fill="url(#ball)"/>
+<g fill="#b393ff" transform="translate(86 363)"><rect width="36" height="36" rx="7"/><rect x="42" width="36" height="36" rx="7"/><rect y="42" x="42" width="36" height="36" rx="7"/></g>
 <path d="M 42 246 L 102 246 M 62 291 L 84 291" stroke="#50ffd5" stroke-width="16"/>
 </g>
 <g transform="translate(56 0) skewX(-13)">

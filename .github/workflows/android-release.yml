@@ -8,7 +8,7 @@ on:
         options: ['2', '4', '5']
         default: '4'
       mode:
-        description: Internal uploads use no ads. Production candidate only builds a file.
+        description: v4 internal builds use Google sample ads. Production candidate only builds a file.
         type: choice
         options: [build, internal, production-candidate]
         default: build
@@ -23,7 +23,7 @@ permissions:
 concurrency: ${{ inputs.mode == 'production-candidate' && 'rush-candidate' || 'rush-android' }}
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush'
+    if: (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/rush-v4' && github.actor == github.repository_owner && inputs.mode == 'internal')) && github.repository == 'ozgurkirtag/ten_sec_rush'
     outputs:
       code: ${{ steps.version.outputs.code }}
     env:
@@ -51,6 +51,7 @@ jobs:
         run: |
           [[ "$FLOOR" =~ ^[0-9]+$ ]]
           code=$((13 + GITHUB_RUN_NUMBER))
+          if [[ "$GITHUB_REF_NAME" == rush-v4 ]]; then code=42; fi
           if (( FLOOR > code )); then code=$FLOOR; fi
           (( code <= 2100000000 ))
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -68,7 +69,7 @@ jobs:
           printf '%s' "$KEY" | base64 -d > ten_sec_rush_upload.jks
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=../../ten_sec_rush_upload.jks\n' "$STORE" "$PASS" "$ALIAS" > android/key.properties
           unset KEY STORE PASS ALIAS
-          flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} --dart-define=LIVE_ADS="$LIVE"
+          flutter build appbundle --release --build-number=${{ steps.version.outputs.code }} --dart-define=LIVE_ADS="$LIVE" --dart-define=TEST_ADS=${{ github.ref_name == 'rush-v4' && inputs.mode == 'internal' }}
           jarsigner -verify build/app/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
       - run: python3 tools/verify_bundle.py build/app/outputs/bundle/release/app-release.aab ${{ steps.version.outputs.code }} "$LIVE"
       - uses: actions/upload-artifact@v4

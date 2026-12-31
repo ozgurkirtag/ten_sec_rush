@@ -22,8 +22,8 @@ class Round {
   int get tier => min(4, hits ~/ 3);
   static int left(int ms) => max(0, 10000 - ms);
   double position(int ms) =>
-      .5 + .45 * sin((ms - ready) * (0.004 + tier * .0006));
-  double get radius => .16 - tier * .018;
+      .5 + .45 * sin((ms - ready) * (0.0034 + tier * .0004));
+  double get radius => .18 - tier * .015;
   int lit(int ms) => ms < ready
       ? cells[((ms - ready + 400 * cells.length) ~/ 400).clamp(
           0,

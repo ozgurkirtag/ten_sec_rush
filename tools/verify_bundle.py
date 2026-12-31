@@ -18,6 +18,10 @@ with ZipFile(aab) as bundle:
     assert b"android.permission.ACCESS_FINE_LOCATION" not in manifest
     assert b"android.permission.ACCESS_COARSE_LOCATION" not in manifest
     assert b"android.permission.ACCESS_BACKGROUND_LOCATION" not in manifest
+    if not live and code == "42":
+        binary = bundle.read("base/lib/arm64-v8a/libapp.so")
+        assert all(("ca-app-pub-3940256099942544/"+suffix).encode() in binary for suffix in ["6300978111","1033173712","5224354917"])
+        print("RUSH_CHECK sample units verified")
     if live:
         binary = bundle.read("base/lib/arm64-v8a/libapp.so")
         assert all(unit.encode() in binary for unit in units)

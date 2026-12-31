@@ -1,0 +1,3 @@
+# 4.0.0+42 · internal only
+Branch rush-v4, rollback backup/pre-4-b527583. Production and internal last verified 41. Play delivery pending signed build and device smoke checks. Never promote this sample-ad build. No production or listing changes.
+Five classic games, Shuffle, dual Relax games, 50 tilt routes, wallet and tutorials in lib/main.dart, playfield.dart, relax.dart. Previous arcade engine retained only for historical test coverage. Local focused checks passed including physical route simulations across 50 layouts, random inputs and virtual endurance. Physical device, heat, actual ad display and user signoff pending.
