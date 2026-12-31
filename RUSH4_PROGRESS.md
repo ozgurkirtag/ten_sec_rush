@@ -5,3 +5,6 @@ Five classic games, Shuffle, dual Relax games, 50 tilt routes, wallet and tutori
 ## Validation update
 Source 7a192c0. The first build was withheld before Play upload because a cross-mode test detected duplicate course credit. Fixed in cc9c11e. New run 53001585880 is the only candidate for internal testing. Code 42 was unused before this build. Production remains out of scope.
 Local commands: flutter test, flutter test test/wallet4_test.dart, dart tools/relax_probe.dart. The probe simulated 216,000 physics steps, 3,563 board restores and verified the 11,375 point first-clear total across 50 courses. Store frames are Flutter test captures with scripted input. No physical phone or live ad traffic.
+
+## Signed checks complete, upload pending
+See store/v4/QA.md. Build 53001585880 (artifact 18345851318) is signed with test ad units. Android gameplay 53000950374 passed. Device job 164112976296 passed on run 53002803241. Its internal job was denied WIF service account credentials before upload. Play remains 41 on both tracks. No main edits authorized. Use only the verified 42 artifact for internal testing. No production submission. No re-build needed.
