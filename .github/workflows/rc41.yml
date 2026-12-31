@@ -1,7 +1,12 @@
-name: Rush 41 offline upgrade and internal only
+name: Rush 41 verified release and listings
 on:
   workflow_dispatch:
     inputs:
+      operation:
+        description: Verified internal 41 only. Review sends listings and version to production.
+        type: choice
+        options: [internal, validate, review]
+        default: internal
       run:
         description: Android Build run with signed update candidate
         type: string
@@ -15,7 +20,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1
+    if: inputs.operation == 'internal' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.verify.outputs.digest }}
@@ -129,3 +134,43 @@ jobs:
       - run: python3 tools/play.py internal signed/app-release.aab 41
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+
+  promote:
+    if: (inputs.operation == 'validate' || inputs.operation == 'review') && github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    concurrency: rush-android
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Confirm tested application and immutable release
+        env:
+          BUILD: ${{ inputs.run }}
+          HASH: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$BUILD" = 52825969187
+          test "$HASH" = f57f6a7dbd820ee7edd5600bfe6201a016da711af48dbd2ea6815628db5e7ffb
+          for id in 52825969187 52827214763 52825976081; do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .conclusion)" = success
+          done
+          git diff --exit-code 4cef322 HEAD -- lib android platform assets pubspec.yaml pubspec.lock
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
+          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - run: python3 tools/promote41.py
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          OPERATION: ${{ inputs.operation }}
