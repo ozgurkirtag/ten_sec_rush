@@ -1,12 +1,12 @@
-name: Rush 4 signed upgrades and internal only
+name: Rush 4 signed upgrades and matched frame sampling
 on:
   workflow_dispatch:
     inputs:
       code:
         description: Internal build to compare with 38 and 41
         type: choice
-        options: ['42']
-        default: '42'
+        options: ['43']
+        default: '43'
       run:
         description: Android Build run with signed update candidate
         type: string
@@ -58,6 +58,12 @@ jobs:
           run-id: '52825969187'
           name: rush-production-candidate-41
           path: recent
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '53001585880'
+          name: rush-internal-42
+          path: reference
       - name: Verify all bundles
         id: verify
         env:
@@ -67,8 +73,10 @@ jobs:
           [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
           echo "cff2ed27601daced7c42db43540a17717bcd95c5c33335745ee07707c5cbadd2  old/app-release.aab" | sha256sum -c -
           echo "$DIGEST  new/app-release.aab" | sha256sum -c -
-          for x in old recent new; do jarsigner -verify "$x/app-release.aab" | grep 'jar verified'; done
-          for x in old recent new; do keytool -printcert -jarfile "$x/app-release.aab" -rfc > "$x.pem"; test -s "$x.pem"; done
+          for x in old recent reference new; do jarsigner -verify "$x/app-release.aab" | grep 'jar verified'; done
+          for x in old recent reference new; do keytool -printcert -jarfile "$x/app-release.aab" -rfc > "$x.pem"; test -s "$x.pem"; done
+          echo "4a7e68c5e0924d5973f11bcad2b9fe622219a749200c52991e06f757a6c0ba2d  reference/app-release.aab" | sha256sum -c -
+          cmp reference.pem new.pem
           cmp old.pem new.pem
           cmp recent.pem new.pem
           echo "f57f6a7dbd820ee7edd5600bfe6201a016da711af48dbd2ea6815628db5e7ffb  recent/app-release.aab" | sha256sum -c -
@@ -90,7 +98,7 @@ jobs:
           printf %s "$KS" | base64 -d > "$dir/ks"
           printf %s "$STORE" > "$dir/p"
           printf %s "$KEY" > "$dir/k"
-          for x in old recent new; do
+          for x in old recent reference new; do
             java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal --ks="$dir/ks" --ks-key-alias="$ALIAS" --ks-pass="file:$dir/p" --key-pass="file:$dir/k"
             unzip -p "$x.apks" universal.apk > "$x.apk"
           done
@@ -98,7 +106,7 @@ jobs:
         env:
           CODE: ${{ inputs.code }}
         run: |
-          [[ "$CODE" =~ ^42$ ]]
+          [[ "$CODE" =~ ^43$ ]]
           bash operations/release-device.sh 38 "$CODE"
       - if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -106,53 +114,3 @@ jobs:
           name: emulator-previews
           path: evidence/*.png
           retention-days: 7
-
-  internal:
-    needs: test
-    concurrency: rush-android
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.run }}
-          name: rush-internal-42
-          path: signed
-      - name: Accept only the tested artifact
-        env:
-          HASH: ${{ needs.test.outputs.digest }}
-        run: |
-          [[ "$HASH" =~ ^[a-f0-9]{64}$ ]]
-          echo "$HASH  signed/app-release.aab" | sha256sum -c -
-      - id: auth
-        uses: google-github-actions/auth@v3
-        with:
-          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
-          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
-          create_credentials_file: false
-          export_environment_variables: false
-      - run: python3 tools/play.py internal signed/app-release.aab 42
-        env:
-          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-      - name: Read Play production and internal after commit
-        env:
-          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: |
-          python3 - <<'PY'
-          import json,os,urllib.request
-          for track in ['internal','production']:
-              url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.kirtagapps.tensecrush/tracks/'+track+'/releases'
-              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['PLAY_TOKEN']})
-              with urllib.request.urlopen(req,timeout=45) as res:
-                  for r in json.load(res).get('releases',[]):
-                      print('TRACK',track,r.get('releaseLifecycleState'),[a['versionCode'] for a in r.get('activeArtifacts',[])])
-          PY
