@@ -36,7 +36,7 @@ adb logcat -c
 set +x
 adb shell wm size
 adb shell wm density
-for x in old new new old; do
+for x in new old old new; do
   adb uninstall "$pkg" >/dev/null || true
   adb install "$x.apk"
   code=$(adb shell dumpsys package "$pkg" | sed -n 's/.*versionCode=\([0-9]*\) .*/\1/p' | head -1)

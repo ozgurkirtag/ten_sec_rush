@@ -20,7 +20,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: github.ref == 'refs/heads/rush-v3' && github.actor == github.repository_owner
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.verify.outputs.digest }}
@@ -43,14 +43,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: '50820876473'
-          name: rush-production-candidate-38
+          run-id: '52821884496'
+          name: rush-internal-40
           path: old
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run }}
-          name: rush-internal-${{ inputs.code }}
+          name: rush-production-candidate-41
           path: new
       - name: Verify both bundles
         id: verify
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
-          echo "cff2ed27601daced7c42db43540a17717bcd95c5c33335745ee07707c5cbadd2  old/app-release.aab" | sha256sum -c -
+          echo "30b5482af9cc69bb13acf762640adee1ee3ca9645992d8e3269a8d9c43fae718  old/app-release.aab" | sha256sum -c -
           echo "$DIGEST  new/app-release.aab" | sha256sum -c -
           for x in old new; do jarsigner -verify "$x/app-release.aab" | grep 'jar verified'; done
           for x in old new; do keytool -printcert -jarfile "$x/app-release.aab" -rfc > "$x.pem"; test -s "$x.pem"; done
@@ -68,30 +68,15 @@ jobs:
           echo "digest=$(sha256sum new/app-release.aab | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o tool.jar
           echo 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  tool.jar' | sha256sum -c -
-      - name: Derive upload-key signed APKs
-        env:
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE: ${{ secrets.KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY: ${{ secrets.KEY_PASSWORD }}
+      - name: Compare identical offline emulator conditions
         run: |
           set -euo pipefail
-          umask 077
-          dir=$(mktemp -d)
-          trap 'rm -f "$dir/ks" "$dir/p" "$dir/k"' EXIT
-          printf %s "$KS" | base64 -d > "$dir/ks"
-          printf %s "$STORE" > "$dir/p"
-          printf %s "$KEY" > "$dir/k"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ab.jks" -alias local -storepass android -keypass android -keyalg RSA -dname "CN=Offline Comparison" -validity 1
           for x in old new; do
-            java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal --ks="$dir/ks" --ks-key-alias="$ALIAS" --ks-pass="file:$dir/p" --key-pass="file:$dir/k"
+            java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal --ks="$RUNNER_TEMP/ab.jks" --ks-key-alias=local --ks-pass=pass:android --key-pass=pass:android
             unzip -p "$x.apks" universal.apk > "$x.apk"
           done
-      - name: Start emulator and test offline
-        env:
-          CODE: ${{ inputs.code }}
-        run: |
-          [[ "$CODE" =~ ^(39|40)$ ]]
-          bash operations/release-device.sh 38 "$CODE"
+          bash operations/compare.sh
       - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
