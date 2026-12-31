@@ -32,13 +32,13 @@ def sample(mode,pos):
     start=int(float(adb('cat /proc/uptime').split()[0])*1e9)
     traces={layer:set() for layer in layers}
     base=time.monotonic()
-    for i in range(4):
-        time.sleep(max(0,base+1.65*(i+1)-time.monotonic()))
+    for i in range(3):
+        time.sleep(max(0,base+1.7*(i+1)-time.monotonic()))
         for layer in layers:
             rows=adb("dumpsys SurfaceFlinger --latency '"+layer+"'").splitlines()
             for line in rows[1:]:
                 vals=line.split()
-                if len(vals)==3 and start<int(vals[1])<start+7350000000:traces[layer].add(int(vals[1]))
+                if len(vals)==3 and start<int(vals[1])<start+6500000000:traces[layer].add(int(vals[1]))
     ticks=max(traces.values(),key=len,default=set())
     if len(ticks)<10:
         print('INSUFFICIENT',mode,pos,traces.keys(),len(ticks),flush=True)
@@ -51,7 +51,7 @@ root=home()
 coords={k:select(root,k) for k in ['RUSH','Chaos','Ghost','Daily','Classic']}
 # Same warmup and passive rendering load. No human taps, scores or ads.
 tap(coords['RUSH']);time.sleep(5)
-for mode in ['Ghost']*3:
+for mode in ['RUSH','Chaos','Ghost','Daily','Classic']:
     root=home()
     if mode=='Classic':
         tap(select(root,mode));time.sleep(1);pos=select(xml(),'Flash')
