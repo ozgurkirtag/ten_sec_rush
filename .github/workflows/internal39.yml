@@ -1,12 +1,12 @@
-name: Rush 3 signed internal upgrade (offline only)
+name: Rush 4 signed upgrades and internal only
 on:
   workflow_dispatch:
     inputs:
       code:
-        description: Internal build to compare with 38
+        description: Internal build to compare with 38 and 41
         type: choice
-        options: ['39', '40']
-        default: '39'
+        options: ['42']
+        default: '42'
       run:
         description: Android Build run with signed update candidate
         type: string
@@ -20,7 +20,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: github.ref == 'refs/heads/rush-v4' && github.actor == github.repository_owner
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.verify.outputs.digest }}
@@ -37,7 +37,7 @@ jobs:
         run: |
           [[ "$BUILD" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD" > "$RUNNER_TEMP/build.json"
-          jq -e '.head_branch=="main" and .conclusion=="success" and .event=="workflow_dispatch" and .path==".github/workflows/android-release.yml"' "$RUNNER_TEMP/build.json"
+          jq -e '.head_branch=="rush-v4" and .conclusion=="success" and .event=="workflow_dispatch" and .path==".github/workflows/android-release.yml"' "$RUNNER_TEMP/build.json"
           buildsha=$(jq -r .head_sha "$RUNNER_TEMP/build.json")
           git diff --exit-code "$buildsha" HEAD -- lib android platform assets pubspec.yaml pubspec.lock .github/workflows/android-release.yml
       - uses: actions/download-artifact@v4
@@ -52,7 +52,13 @@ jobs:
           run-id: ${{ inputs.run }}
           name: rush-internal-${{ inputs.code }}
           path: new
-      - name: Verify both bundles
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52825969187'
+          name: rush-production-candidate-41
+          path: recent
+      - name: Verify all bundles
         id: verify
         env:
           DIGEST: ${{ inputs.sha }}
@@ -61,9 +67,11 @@ jobs:
           [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
           echo "cff2ed27601daced7c42db43540a17717bcd95c5c33335745ee07707c5cbadd2  old/app-release.aab" | sha256sum -c -
           echo "$DIGEST  new/app-release.aab" | sha256sum -c -
-          for x in old new; do jarsigner -verify "$x/app-release.aab" | grep 'jar verified'; done
-          for x in old new; do keytool -printcert -jarfile "$x/app-release.aab" -rfc > "$x.pem"; test -s "$x.pem"; done
+          for x in old recent new; do jarsigner -verify "$x/app-release.aab" | grep 'jar verified'; done
+          for x in old recent new; do keytool -printcert -jarfile "$x/app-release.aab" -rfc > "$x.pem"; test -s "$x.pem"; done
           cmp old.pem new.pem
+          cmp recent.pem new.pem
+          echo "f57f6a7dbd820ee7edd5600bfe6201a016da711af48dbd2ea6815628db5e7ffb  recent/app-release.aab" | sha256sum -c -
           sha256sum new/app-release.aab
           echo "digest=$(sha256sum new/app-release.aab | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o tool.jar
@@ -82,7 +90,7 @@ jobs:
           printf %s "$KS" | base64 -d > "$dir/ks"
           printf %s "$STORE" > "$dir/p"
           printf %s "$KEY" > "$dir/k"
-          for x in old new; do
+          for x in old recent new; do
             java -jar tool.jar build-apks --bundle="$x/app-release.aab" --output="$x.apks" --mode=universal --ks="$dir/ks" --ks-key-alias="$ALIAS" --ks-pass="file:$dir/p" --key-pass="file:$dir/k"
             unzip -p "$x.apks" universal.apk > "$x.apk"
           done
@@ -90,7 +98,7 @@ jobs:
         env:
           CODE: ${{ inputs.code }}
         run: |
-          [[ "$CODE" =~ ^(39|40)$ ]]
+          [[ "$CODE" =~ ^42$ ]]
           bash operations/release-device.sh 38 "$CODE"
       - if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -98,3 +106,40 @@ jobs:
           name: emulator-previews
           path: evidence/*.png
           retention-days: 7
+
+  internal:
+    needs: test
+    concurrency: rush-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          name: rush-internal-42
+          path: signed
+      - name: Accept only the tested artifact
+        env:
+          HASH: ${{ needs.test.outputs.digest }}
+        run: |
+          [[ "$HASH" =~ ^[a-f0-9]{64}$ ]]
+          echo "$HASH  signed/app-release.aab" | sha256sum -c -
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
+          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - run: python3 tools/play.py internal signed/app-release.aab 42
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}

@@ -49,8 +49,9 @@ check() {
   grep -Eq "10 SEC RUSH|RUSH|Best|Rekor" /tmp/window.xml
   echo "Foreground and rendered $1"
 }
-adb install old.apk
-check baseline "${1:-37}"
+for code in 38 41; do
+if [[ $code == 38 ]]; then adb install old.apk; else adb install recent.apk; fi
+check "baseline-$code" "$code"
 adb shell am force-stop "$pkg"
 adb shell mkdir -p "$(dirname "$prefs")"
 adb shell "cat > $prefs" <<'XML'
@@ -63,15 +64,26 @@ adb shell "cat > $prefs" <<'XML'
 XML
 adb shell "chown \$(stat -c %u /data/data/$pkg) $prefs $(dirname "$prefs"); restorecon $prefs"
 adb install -r new.apk
-check upgraded "${2:-38}"
+check "upgraded-$code" "${2:-38}"
 adb exec-out cat "$prefs" > /tmp/prefs
 grep -q 'flutter.best.pulse.*213' /tmp/prefs
 grep -q 'flutter.xp.*147' /tmp/prefs
 echo 'Upgrade data OK'
 if [[ "${2:-38}" == 39 || "${2:-38}" == 40 || "${2:-38}" == 41 ]]; then bash operations/measure39.sh || echo 'RUSH39 frame sampling unavailable'; fi
 adb uninstall "$pkg"
+done
 adb install new.apk
 check clean "${2:-38}"
 check restart "${2:-38}"
+# Network enabled only after older, production-ad builds have been removed.
+if [[ "$2" == 42 ]]; then
+ adb shell cmd connectivity airplane-mode disable
+ adb shell svc wifi enable
+ adb shell svc data enable
+ sleep 5
+ check sample "$2"
+ adb logcat -d | grep 'RushAds' | tail -10 || true
+ bash operations/measure4.sh || echo 'Sample unavailable'
+fi
 adb logcat -d -b crash > /tmp/crashes
 if grep -q "$pkg" /tmp/crashes; then exit 1; fi
