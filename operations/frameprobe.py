@@ -9,7 +9,7 @@ def xml():
 def select(root,label):
     for node in root.iter('node'):
         name=node.get('content-desc','')+node.get('text','')
-        if label.casefold() not in name.casefold(): continue
+        if label not in name: continue
         x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
         if r>x and b>y:
             return ((x+r)//2,(y+b)//2)
@@ -27,16 +27,22 @@ def home():
 def sample(mode,pos):
     tap(pos)
     time.sleep(4.0 if mode=='Classic' else 3.0)
-    layer=next(v for v in adb('dumpsys SurfaceFlinger --list').splitlines() if 'SurfaceView' in v and pkg in v)
+    layers=[v for v in adb('dumpsys SurfaceFlinger --list').splitlines() if 'SurfaceView' in v and pkg in v]
     adb('dumpsys SurfaceFlinger --latency-clear')
-    ticks=set()
+    start=int(float(adb('cat /proc/uptime').split()[0])*1e9)
+    traces={layer:set() for layer in layers}
     base=time.monotonic()
     for i in range(3):
         time.sleep(max(0,base+1.7*(i+1)-time.monotonic()))
-        rows=adb("dumpsys SurfaceFlinger --latency '"+layer+"'").splitlines()
-        for line in rows[1:]:
-            vals=line.split()
-            if len(vals)==3 and 0<int(vals[1])<2**62:ticks.add(int(vals[1]))
+        for layer in layers:
+            rows=adb("dumpsys SurfaceFlinger --latency '"+layer+"'").splitlines()
+            for line in rows[1:]:
+                vals=line.split()
+                if len(vals)==3 and start<int(vals[1])<start+6500000000:traces[layer].add(int(vals[1]))
+    ticks=max(traces.values(),key=len,default=set())
+    if len(ticks)<10:
+        print('INSUFFICIENT',mode,pos,traces.keys(),len(ticks),flush=True)
+        return
     ts=sorted(ticks)
     gaps=[(b-a)/1e6 for a,b in zip(ts,ts[1:])]
     print('SAMPLE',sys.argv[1],mode,len(gaps),round(sum(gaps)/1000,2),round(1000/st.mean(gaps),2),round(st.median(gaps),2),round(st.quantiles(gaps,n=100)[94],2),flush=True)
