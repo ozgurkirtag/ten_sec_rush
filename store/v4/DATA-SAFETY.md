@@ -1,0 +1,8 @@
+# 4.0 internal review · draft only
+Baseline for this package is store/v3/DATA-SAFETY.md. No Play Console changes. Recheck the active tracks and Mobile Ads SDK disclosures before production. Retain ads and AD_ID disclosures. Verify collection and sharing of approximate location inferred from IP, user IDs as applicable, app interactions, crash logs, diagnostics and device or other IDs for advertising, analytics, fraud prevention and compliance against the SDK and consent configuration. Review encryption, required vs optional collection and regions in Console. No account or new server. Do not infer production consent from sample ads.
+
+Android gravity or accelerometer events stay in memory during play. No GPS or activity recognition permission. Local saves include progress, user choices and pending board. OS backups depend on device settings. Explicit sharing sends a score card and optional challenge code via the chosen application. No automatic contacts or sensor uploads. Clear app storage deletes local progress.
+
+Sources for final review: https://developers.google.com/admob/android/privacy/play-data-disclosure and https://support.google.com/googleplay/android-developer/answer/10787469
+
+Original 9×15 board, eleven custom tile definitions including mixed piece sizes, custom graphics, sounds and rules. No third-party brand, score, logo or music used for Relax. This is an engineering review only. Verify title availability, visual similarity and accidental tap spacing on actual phones before publication. Preserve disclosure of rewarded choices. Do not promote this sample-ad bundle.

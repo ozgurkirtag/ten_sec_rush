@@ -1,0 +1,1 @@
+Yeni ana ekranda Meydan Okuma ve Rahatlama arasında seçim yap. Beş kısa oyunda alıştırma yap, Block Rush’ta satırları temizle, Topu Deliğe Sok’ta 50 parkuru keşfet. Ekstra canlarla turuna 10 saniye ekle.
