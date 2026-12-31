@@ -67,31 +67,6 @@ void main() {
         });
       }
 
-      final s = state;
-      s.wallet.points(1820);
-      s.wallet.cleared.addAll(List.generate(19, (i) => i + 1));
-      s.refresh();
-      await tester.pumpAndSettle();
-      await shot('01-home');
-      s.go('classic');
-      await tester.pumpAndSettle();
-      await shot('02-challenge');
-      s.play(Mode.math);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 3200));
-      for (int i = 0; i < 5; i++) {
-        s.hit(s.r.target);
-        await tester.pump(const Duration(milliseconds: 400));
-      }
-      await shot('03-sum');
-      await tester.pump(const Duration(seconds: 9));
-      await tester.pumpAndSettle();
-      await shot('04-life');
-      s.go('home');
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).first, const Offset(0, -550));
-      await tester.pumpAndSettle();
-      await shot('05-missions');
       int frame = 0;
       final film = lang == 'en' && Platform.environment['FILM'] == '1';
       Future<void> frames(int n) async {
@@ -102,6 +77,33 @@ void main() {
         }
       }
 
+      final s = state;
+      s.wallet.points(1820);
+      s.wallet.cleared.addAll(List.generate(19, (i) => i + 1));
+      s.refresh();
+      await tester.pumpAndSettle();
+      await shot('01-home');
+      if (film) await frames(20);
+      s.go('classic');
+      await tester.pumpAndSettle();
+      await shot('02-challenge');
+      if (film) await frames(18);
+      s.play(Mode.math);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3200));
+      for (int i = 0; i < 5; i++) {
+        s.hit(s.r.target);
+        await frames(14);
+      }
+      await shot('03-sum');
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pumpAndSettle();
+      await shot('04-life');
+      s.go('home');
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -550));
+      await tester.pumpAndSettle();
+      await shot('05-missions');
       s.wallet.board = Blocks(7);
       s.newBlocks();
       await tester.pump();

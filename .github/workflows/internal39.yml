@@ -143,3 +143,16 @@ jobs:
       - run: python3 tools/play.py internal signed/app-release.aab 42
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+      - name: Read Play production and internal after commit
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request
+          for track in ['internal','production']:
+              url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.kirtagapps.tensecrush/tracks/'+track+'/releases'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['PLAY_TOKEN']})
+              with urllib.request.urlopen(req,timeout=45) as res:
+                  for r in json.load(res).get('releases',[]):
+                      print('TRACK',track,r.get('releaseLifecycleState'),[a['versionCode'] for a in r.get('activeArtifacts',[])])
+          PY
