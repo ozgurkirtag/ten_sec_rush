@@ -128,23 +128,28 @@ void main() {
   });
   testWidgets('friend code seed, share card and immediate replay', (t) async {
     final s = await open(t);
+    s.go('classic');
+    await t.pumpAndSettle();
     final enter = find.text('Enter friend code');
     await t.ensureVisible(enter);
     await t.pumpAndSettle();
     await t.tap(enter);
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField), 'Try R3-6-123-100');
+    await t.enterText(find.byType(TextField), 'Try R3-2-123-100');
     await t.tap(find.text('Play'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(s.seed, 123);
     expect(s.friend, 100);
     await t.pump(const Duration(seconds: 2));
-    s.strike(s.run!, s.run!.safe);
+    s.start();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 3200));
+    s.hit(s.r.target);
     await t.pump(const Duration(seconds: 11));
     await t.pumpAndSettle();
     expect(s.total, greaterThan(0));
-    expect(s.invite, 'R3-6-123-${s.total}');
+    expect(s.invite, 'R4-2-123-${s.total}');
     String? captured;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

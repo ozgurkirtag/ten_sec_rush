@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ten_sec_rush/main.dart';
-import 'package:ten_sec_rush/arcade.dart';
+import 'package:ten_sec_rush/engine.dart';
 
 void main() {
   for (final size in [
@@ -10,7 +10,7 @@ void main() {
     const Size(800, 1050),
     const Size(640, 320),
   ]) {
-    testWidgets('offline migration, draft, ghost, daily and repeat $size', (
+    testWidgets('offline migration, block, tilt, daily and repeat $size', (
       t,
     ) async {
       t.view.devicePixelRatio = 1;
@@ -28,55 +28,51 @@ void main() {
       final p = await SharedPreferences.getInstance();
       await t.pumpWidget(Rush(p));
       final s = t.state<RushState>(find.byType(Rush));
-      Future<void> start() async {
+      for (final mode in Mode.values.take(5)) {
+        s.instruct(mode);
         await t.pump();
-        await t.pump(const Duration(milliseconds: 2400));
-      }
-
-      Future<void> complete() async {
-        await t.pump(const Duration(seconds: 11));
-        await t.pumpAndSettle();
-      }
-
-      for (final mode in Circuit.values) {
-        s.launch(mode);
-        await start();
-        final a = s.run!;
-        s.strike(a, a.safe);
-        s.strike(a, a.risk);
-        expect(a.hits, 1);
-        await complete();
-        while (s.page == 'draft') {
-          expect(s.ticker.isActive, false);
-          final prev = a.score;
-          await t.pump(const Duration(minutes: 2));
-          expect(a.score, prev);
-          expect(a.choose(a.choices.first), true);
-          s.startRun();
-          await start();
-          s.strike(a, a.safe);
-          await complete();
-        }
+        await t.pump(const Duration(seconds: 15));
+        expect(s.page, 'guide');
+        s.start();
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 3050));
+        s.r.score = 60;
+        await t.pump(const Duration(seconds: 10));
         expect(s.page, 'result');
         final best = s.read(s.recordKey);
-        expect(best, greaterThan(0));
-        s.bonusRound();
-        await start();
-        s.strike(s.run!, s.run!.safe);
-        await complete();
+        s.wallet.lives = 1;
+        s.bonusRound(life: true);
+        await t.pump();
+        expect(s.wallet.lives, 0);
+        s.r.score = 20;
+        await t.pump(const Duration(seconds: 14));
         expect(s.read(s.recordKey), best);
-        expect(s.read('bonus.${s.recordKey}'), greaterThan(best));
+        expect(s.read('bonus.${s.recordKey}'), 80);
+        s.bonusRound(life: true);
+        expect(s.page, 'result');
         await t.ensureVisible(find.text('Replay'));
         await t.pumpAndSettle();
         await t.tap(find.text('Replay'));
         await t.pump();
         await t.pump(const Duration(milliseconds: 500));
         expect(s.ms, greaterThanOrEqualTo(0));
-        if (mode == Circuit.ghost) expect(s.trace, isNotEmpty);
         s.didChangeAppLifecycleState(AppLifecycleState.paused);
         await t.pumpAndSettle();
         expect(s.page, 'home');
       }
+      s.newBlocks();
+      await t.pump();
+      s.drop(true);
+      await t.pump();
+      s.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await t.pump();
+      expect(s.page, 'pause');
+      expect(s.restoreWallet().board!.score, s.blocks.score);
+      s.newBall(50);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      s.go('home');
+      await t.pumpAndSettle();
       expect(s.read('best.rush'), 162);
       expect(s.read('bestScore'), 100);
       expect(s.read('skin'), 2);

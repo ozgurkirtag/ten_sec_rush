@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ten_sec_rush/main.dart';
-import 'package:ten_sec_rush/arcade.dart';
+import 'package:ten_sec_rush/engine.dart';
 
 void main() {
   testWidgets('two physical pointers, reduced motion and large type', (
@@ -23,34 +23,24 @@ void main() {
     await t.pumpWidget(Rush(p));
     final s = t.state<RushState>(find.byType(Rush));
     expect(s.calm, true);
-    s.launch(Circuit.rush);
+    s.play(Mode.math);
     await t.pump();
-    await t.pump(const Duration(milliseconds: 2500));
-    final target = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.label == 'Safe',
-    );
-    final risk = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.label == 'Timing',
-    );
-    expect(target, findsOneWidget);
-    expect(risk, findsOneWidget);
-    expect(t.getSize(target).shortestSide, greaterThanOrEqualTo(48));
+    await t.pump(const Duration(milliseconds: 3100));
+    final target = find.text('${s.r.target}').last;
     final first = await t.startGesture(t.getCenter(target), pointer: 1);
-    final second = await t.startGesture(t.getCenter(risk), pointer: 2);
-    await t.pump();
+    final second = await t.startGesture(t.getCenter(target), pointer: 2);
     await first.up();
     await second.up();
-    expect(s.run!.hits, 1);
-    expect(s.run!.errors, 0);
+    await t.pump();
+    expect(s.r.hits, 1);
+    s.newBlocks();
+    await t.pump();
     expect(
-      find.byWidgetPredicate((w) => w is CustomPaint && w.painter is Spark),
-      findsNothing,
+      t.getSize(find.byTooltip('Drop')).shortestSide,
+      greaterThanOrEqualTo(48),
     );
-    await t.pump(const Duration(milliseconds: 6700));
-    expect(s.run!.squeeze, greaterThan(0));
-    expect(t.getSize(target).shortestSide, greaterThanOrEqualTo(48));
-    await t.pump(const Duration(seconds: 4));
+    s.go('home');
+    await t.pump(const Duration(seconds: 6));
     await t.pumpAndSettle();
-    expect(s.page, 'result');
   });
 }

@@ -2,6 +2,8 @@ package com.kirtagapps.tensecrush
 
 import android.content.Intent
 import android.media.*
+import android.hardware.*
+import io.flutter.plugin.common.EventChannel
 import android.graphics.*
 import androidx.core.content.FileProvider
 import java.io.File
@@ -17,19 +19,53 @@ class MainActivity : FlutterActivity() {
         updates?.resume()
     }
     override fun onPause() {
+        halt()
         updates?.pause()
         super.onPause()
     }
 
+    private val sensors by lazy {getSystemService(SENSOR_SERVICE) as SensorManager}
+    private var listener: SensorEventListener? = null
+    private fun halt() { listener?.let { sensors.unregisterListener(it) }; listener=null }
     private val sounds = mutableListOf<AudioTrack>()
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         updates = PlayUpdates(this, engine.dartExecutor.binaryMessenger)
-        for ((id,hz) in listOf(170,660,880,1320,240,1040,110,165,220,147,196,294).withIndex()) {
+        EventChannel(engine.dartExecutor.binaryMessenger,"rush/gravity").setStreamHandler(object: EventChannel.StreamHandler{
+            override fun onListen(args:Any?, sink:EventChannel.EventSink){
+                halt()
+                val sensor=sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+                if(sensor==null){sink.endOfStream();return}
+                val feed=object:SensorEventListener{
+                    var lastSample=0L
+                    override fun onAccuracyChanged(s:Sensor?,accuracy:Int){}
+                    override fun onSensorChanged(e:SensorEvent){
+                        if(lastSample>0L && e.timestamp-lastSample<15000000L)return
+                        val delta=if(lastSample==0L)0.02 else (e.timestamp-lastSample)*1e-9
+                        lastSample=e.timestamp
+                        val x=e.values[0].toDouble()
+                        val y=e.values[1].toDouble()
+                        val axes=when(windowManager.defaultDisplay.rotation){
+                            1->listOf(y,x)
+                            2->listOf(x,-y)
+                            3->listOf(-y,-x)
+                            else->listOf(-x,y)
+                        }
+                        sink.success(axes+delta)
+                    }
+                }
+                listener=feed
+                if(!sensors.registerListener(feed,sensor,20000))sink.endOfStream()
+            }
+            override fun onCancel(args:Any?){halt()}
+        })
+        for ((id,hz) in listOf(170,660,880,1320,240,1040,110,165,220,147,196,294,95).withIndex()) {
             try {
             val pcm = ShortArray(if (id>=6) 8400 else if (id>=2) 4900 else 2000) { i ->
                 val t = i / 24000.0
-                val wave = if (id>=6) {
+                val wave = if(id==12){
+                    (sin(2*PI*(hz+15*sin(40*t))*t)+.17*sin(920*t))*exp(-14*t)
+                } else if (id>=6) {
                     val n=2*PI*hz*t
                     (sin(n)+0.42*sin(2*n)+0.25*sin(3*n))*exp(-8*t) + sin(2*PI*(112-90*t)*t)*exp(-30*t)
                 } else (sin(2*PI*hz*t*(1+t))+0.35*sin(PI*hz*3*t))*exp(-19*t)
@@ -45,6 +81,10 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(engine.dartExecutor.binaryMessenger,"rush/audio").setMethodCallHandler { call, result ->
             when(call.method) {
+                "roll" -> {
+                    val amount=((call.arguments as List<*>)[0] as Int)/650f
+                    runCatching { sounds.getOrNull(12)?.apply {stop();reloadStaticData();setVolume(amount);play()} }
+                }
                 "tone", "beat" -> {
                     val a=call.arguments as List<*>
                     val index=a[0] as Int
@@ -121,6 +161,7 @@ class MainActivity : FlutterActivity() {
         }
     }
     override fun onDestroy() {
+        halt()
         updates?.destroy()
         sounds.forEach { it.release() }
         super.onDestroy()

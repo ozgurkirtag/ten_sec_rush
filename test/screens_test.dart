@@ -58,7 +58,6 @@ void main() {
         });
       }
 
-      await tester.tap(find.byType(FilledButton).first);
       await tester.pumpAndSettle();
       await shot('home');
       for (final m in Mode.values.take(5)) {
@@ -85,6 +84,7 @@ void main() {
       state.play(Mode.rush);
       final modes = <Mode>{};
       for (int i = 0; i < 3; i++) {
+        if (state.page == "guide") state.start();
         modes.add(state.r.mode);
         await tester.pump();
         await tester.pump(const Duration(seconds: 13));
