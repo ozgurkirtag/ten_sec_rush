@@ -135,16 +135,5 @@ void main() {
     });
     await tester.pump();
     expect(state.page, 'home');
-    final lives = state.wallet.lives;
-    final watch = find.text('Watch ad • +1 life');
-    await tester.ensureVisible(watch);
-    await tester.pumpAndSettle();
-    await tester.tap(watch);
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(seconds: 55));
-    });
-    await tester.pump();
-    debugPrint('RUSH_CHECK life before=$lives after=${state.wallet.lives}');
-    expect(state.wallet.lives, lives + 1);
   }, timeout: const Timeout(Duration(minutes: 9)));
 }

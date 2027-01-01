@@ -73,7 +73,7 @@ void main() {
         for (int j = 0; j < n; j++) {
           await tester.pump(const Duration(milliseconds: 50));
           if (film)
-            await shot('/tmp/film4/${(frame++).toString().padLeft(4, "0")}');
+            await shot('/tmp/film43/${(frame++).toString().padLeft(4, "0")}');
         }
       }
 
@@ -165,6 +165,7 @@ void main() {
         s.drop(true);
         await frames(6);
       }
+      if (film) debugPrint('TILT_START=$frame');
       s.newBall(20);
       await tester.pump();
       await frames(5);

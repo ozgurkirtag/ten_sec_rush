@@ -1,5 +1,11 @@
 name: Android gameplay
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [gameplay, reward]
+        default: gameplay
 permissions:
   contents: read
 jobs:
@@ -26,7 +32,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash tools/reward43.sh
+          script: bash tools/${{ inputs.suite == 'reward' && 'reward43' || 'device' }}.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:

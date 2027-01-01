@@ -1,35 +1,42 @@
-# 10 Sec Rush 4.0.0+42 · Dahili test
+# 10 Sec Rush 4.0.0+43 · Android dahili test
 
-Paket com.kirtagapps.tensecrush · Android hedef API 36 · Ek harcama 0 TL
+com.kirtagapps.tensecrush · target API 36 · Ek harcama 0 TL
 
-- [Uygulama kodu](https://github.com/ozgurkirtag/ten_sec_rush/commit/7a192c0e0a26b502e8e37005eb77cfefa9e848c9) ve [3.0 yedeği](https://github.com/ozgurkirtag/ten_sec_rush/tree/backup/pre-4-b527583)
-- [İmzalı derleme ve analiz kayıtları](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53001585880) ve [AAB arşivi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53001585880/artifacts/18345851318)
-- SHA-256 `4a7e68c5e0924d5973f11bcad2b9fe622219a749200c52991e06f757a6c0ba2d`
-- [Android oynanış](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53000950374) ve [emülatör ekranları](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53000950374/artifacts/18345855237)
-- GitHub Actions arşivleri oturum gerektirebilir ve kalıcı değildir. Bulut ağı arşiv indirmesine 403 verdi. GitHub üzerinde paket içeriği ve imza kontrol edildi.
+[Kaynak](https://github.com/ozgurkirtag/ten_sec_rush/commit/4f233cea6eb93fea4c07cdf28a02fa1e272f9936) · [İmzalı derleme](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53009869446) · [AAB arşivi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53009869446/artifacts/18349280978) · [3.0 yedeği](https://github.com/ozgurkirtag/ten_sec_rush/tree/backup/pre-4-b527583)
 
-## Oynanış ve ekonomi
+SHA-256 `07ad9e03cc694d14adc4100d2545938278c40af620307979bab3b35857f2743a`. GitHub arşivleri oturum gerektirebilir ve süreli saklanır. Bu paket yalnızca test reklamları içerir. Üretime yükseltmeyin.
 
-Beş klasik oyun, üç turluk Karışık, günlük puan hedefi ve alıştırma ekranı var. Eski karmaşık Rush, Chaos ve Hayalet uygulamada açılmıyor. Eski motor yalnız tarihsel testler için depoda duruyor. Eski XP, rekor ve tema anahtarları okunuyor. Eski rozet sayaçları ile yeni görev karşılıklarının büyük olanı kullanılıyor. Arkadaş kodları çevrimdışı çalışıyor ve kimlik doğrulaması yapmıyor.
+## Kapsam
 
-Block Rush 9×15 alanda 11 parça, saklama, dönüş, hızlı düşürme, gölge ve çoklu satır bonusu sunuyor. Parça yerleşimi 6 puan, tek satır 80 ek puan, iki satır 260 ek puan. Yerleşme aralığı 1450 ms ile başlıyor, alt sınır 470 ms. Topu Deliğe Sok'ta ilk parkur 105, son parkur 350 puan. Tekrarlar can ve XP üretmiyor. Tamamlanan parkurlar kaydediliyor. Yarım kalan parkur yeniden başlıyor.
+- 45 Flutter testi, 6 yayın aracı testi ve 2 dilde görsel yakalama geçti. Analizde 40 bilgi notu, hata ve uyarı yok. Kapsam eski motor regresyonlarını da içerir.
+- Blok sınırları, dönüş, saklama, satır temizleme ve kayıt kontrolleri. 10.000 rastgele oturum ve beş klasik oyunda toplam 100.000 girdi. Bu testler insan oyuncuların zorluk algısını ölçmez.
+- Sanal 30 ve 60 dakikada 1.779 ve 3.556 kayıt geri okuma. En uzun kayıt 581 karakter. Dart sürecinin bu iki ölçüm sonundaki RSS değeri 197.412 ve 197.432 KiB. Gerçek zamanlı Android ısı, pil veya sızıntı testi değil.
+- Elli parkurda fizik denetleyicisiyle hedefe erişim, tuzak, duvar ve kalibrasyon kontrolleri. İlk geçişlerin toplamı 11.375 puan. Her 1.000 puan bir can, üst sınır beş. Başarı tekrarı tekrar puan kazandırmaz. Tek devam hakkı ve destekli skor ayrımı korunur.
+- Android 35 [oynanış koşusunda](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53009874503) beş ayrı oyun, karışık mod, blok ve top adımları geçti. Test bannerı için 106 birimlik sabit alanda 64 birim reklam yüklendi. Geçiş ve ödüllü reklam için SDK gösterim bildirimi ve Android reklam etkinliği görüldü. Birleşik test son can kontrolünde başarısız oldu (1 → 1).
+- Tam ekran geçiş için Meydan Okuma 5 oyun ve 180 saniye, Rahatlama 3 bitiş ve 240 saniye gerektirir. Ödül kullanıcı seçimi, SDK kazanım bildirimi ve kapanış gerektirir. Çevrimdışı, atlama ve yinelenen bildirimler otomatik test kapsamındadır.
+- Gerçek doluluk, bölgesel UMP formları ve geçmişteki reklam eksikliğinin kesin nedeni bilinmiyor. Canlı birimler test edilmedi. 43 sürümünde başlangıç ve yeniden deneme düzenlendi. Tam ekran reklam hazırlığı banner yüklenmesini beklemiyor.
+- Türkçe ve İngilizce 8'er ekran, ikon, tanıtım görseli, metinler ve sessiz video incelendi. Görseller ve videolar Flutter testinde örnek ilerlemeyle üretildi. Gizlilik ve veri güvenliği taslakları yan dosyalarda. Play'de reklam, reklam kimliği ve PEGI 3 beyanları gözden geçirildi. Canlı mağaza değişmedi.
 
-1.000 ortak puana bir can, en fazla beş. Depo doluyken yeni tam can birikmiyor. Günlük 5 ve haftalık 25 adım için bir ve iki can. Puanlı tur, temizlenen satır veya yeni parkur adım sayılıyor. Her seviye artışında bir can. Canı olmayanlar ücretsiz yeniden başlayabilir. Meydan Okuma'da bir kez 10 saniye devam, arkadaş karşılaşması hariç. Destekli rekorlar ayrı. 50 seviye, 30 rozet, temel renk dışında 20 açılabilir tema.
+## İmzalı yükseltme ve performans
 
-## Test kapsamı
+[Android 34, Pixel 5, SwiftShader, aynı emülatör](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53065283212). Yükleme anahtarı imzalı evrensel APK'larla çevrimdışı 38 → 43 ve 41 → 43, temiz kurulum ve yeniden açılış geçti. Yapay örneklerde XP 4147, tema 5, peak 12 ve iki rekor 213 ile 110 korundu. Çökme tamponunda uygulama hatası yok. Play tarafından imzalanan paketle fiziksel yükseltme bekliyor.
 
-- Son imzalı derlemede 45 Flutter testi geçti. Sayı eski motorun regresyon testlerini de içeriyor. Ayrıca 6 yayın aracı testi geçti. Flutter analizinde 36 bilgi notu, 0 uyarı ve 0 hata. Yeni kayıt testi, ilk parkur puanlarının iki kez sayıldığını yakaladı. İlk yükleme iptal edildi. Düzeltme sonrası yedek kurtarma, tekrar, görev ve XP kontrolleri geçti.
-- 10.000 rastgele blok oturumu, 82.368 yerleşme, toplam 494.768 puan. Rastgele hamleler insan becerisi veya oyun dengesi ölçüsü değildir. Beş klasik oyunda ayrıca 100.000 girdi. 50 farklı parkurda denetleyici gerçek fizik motoru üzerinden hedefe ulaştı. Kırmızı delikler, kalibrasyon ve duvarlar test edildi.
-- Sanal süreyle 30 ve 60 dakika blok denemeleri yapıldı. Ayrı Dart ölçümünde 216.000 fizik adımında 3.563 kayıt geri yüklendi. Test süreci belleği iki ölçüm noktasında 201.400 ve 201.420 KiB idi. Bu, Android bellek sızıntısı testi değildir. Gerçek süreyle 30/60 dakika, pil, sıcaklık, dokunma gecikmesi, ses, titreşim, fiziksel sensör ve telefonda 60 FPS doğrulanmadı.
-- API 35 Android emülatörünün oynanış koşusu, son can düzeltmesinden önceki sürümde beş mini oyunda puan aldı, Karışık'ı tamamladı, blok yerleştirdi ve topu hareket ettirdi. Sensör akışı algılandı. Fiziksel cihaz erişimi yok.
-- Ana menü, tüm oyunlar ve profil ekranlarında yeterli genişlikte sabit banner alanı var. Yükleme sırasında yer değişmiyor. 320 mantıksal pikselden dar alanlarda veya reklam sığmadığında gizleniyor. Meydan Okuma için en az beş tur ve 180 saniye, Rahatlama için üç bitiş ve 240 saniye gerekiyor. Geçiş yalnız sonuç ekranından menüye dönüşte. Ödüllü seçenekler can, tur uzatma ve Block Rush'ta üst beş satırı bir kez boşaltma. Ödül için SDK geri bildirimi gerekiyor.
-- Örnek banner, geçiş ve ödüllü reklamlar emülatörde yüklendi. Tam ekran oynatma ve bölgesel izin formları fiziksel cihazda doğrulanmadı. İzin, hatalı yükleme, reklamdan ayrılma ve çift geri bildirim yazılım testleriyle denetlendi. 3.0'da başarısız ilk yüklemeyi izleyen yeniden deneme eksikti. Kullanıcının telefonunda asıl neden için günlük gerekir. 4.0 geçici hatalarda aralıklı deneme yapar.
-- Bu paket Google test reklamları içerir. Üretime yükseltilmemelidir. Fiziksel onaydan sonra daha yüksek kodlu gerçek reklam yapılandırmasıyla ayrıca derleme gerekir. Canlı mağaza ve veri güvenliği gönderimi yapılmadı.
+| SurfaceFlinger | 42 FPS | 43 FPS | 42 p95 ms | 43 p95 ms |
+|---|---:|---:|---:|---:|
+| Tilt Ball | 11,8 | 11,3 | 161,01 | 173,33 |
+| Block Rush | 11,2 | 11,4 | 207,70 | 226,76 |
+| Yörünge | 20,1 | 20,0 | 76,15 | 74,54 |
 
-## İmzalı Android kontrolü ve kanal durumu
+Önceki 14,2 FPS ayrı bir koşudan. Eşleştirilmiş ölçümde top 4,65 ve 4,58 saniyede 55 ve 52 kare aralığı verdi. Bloklarda yaklaşık 1,6 saniye sağ ve sol girişleri ölçüldü, sahne yalnızca değişince çiziliyor. Yörünge yaklaşık 4,4 saniye sürekli hareket içeriyor. P95 kare aralığıdır, dokunma gecikmesi değildir. 43 uygulama PSS değeri başlangıçta 144.939 ve sonunda 164.432 KB. Bu kısa örneklerden kalıcı gerileme veya sızıntı sonucu çıkarılamaz. Statik parkur ayrımı, topun bağımsız çizimi, çarpışma ve sensör filtreleme değişiklikleri emülatörde hız artışı göstermedi. Fiziksel cihazda akıcılık, sensör, dokunma gecikmesi, pil ve ısınma doğrulanmadan üretime geçilmemeli.
 
-[Android 34 imzalı cihaz testi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53002803241/job/164112976296) başarılı. 38, 41 ve 42 imzaları eşleşti. Paketlerden çıkarılan aynı yükleme anahtarıyla imzalı APK'larla çevrimdışı 38→42 ve 41→42 güncellemelerinde örnek 213 rekoru ile 147 XP korundu. Temiz kurulum ve yeniden açılış geçti. Çökme tamponunda uygulama hatası saptanmadı. Play üzerinden kullanıcı güncellemesi ayrıca denenmeli.
+## Play sonucu
 
-Topu Deliğe Sok'ta Android 34 SwiftShader emülatörü SurfaceFlinger ölçümünde 4,852 saniyede 69 kare aralığı, ortalama 14,2 FPS, medyan 69,05 ms ve p95 140,97 ms çıktı. Bu kısa pencere tek bir sürükleme ve sonrasını kapsıyor. Hareket durduğunda çizim durabildiği için ölçüm sürekli yük testi sayılmaz. Diğer ekranlarla veya önceki koşularla doğrudan karşılaştırılmamalı. Fiziksel cihaz akıcılığı yayın öncesi açık risk.
+[Gönderim ve kanal kaydı](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53066136921) dahili 43 PUBLISHED ve üretim 41 PUBLISHED döndürdü. Ana dal WIF yetkisiyle yalnızca sabit imza kontrolünden, paket özeti eşleşmesinden ve yükseltme testinden geçmiş 43 gönderildi. Console'da iç test grubu seçili. [Telefonda katıl](https://play.google.com/apps/internaltest/4701581786011345407). Yönetilen yayınlama kapalı. Üretime veya incelemeye 4.0 gönderilmedi.
 
-[Play dahili test paneli](https://play.google.com/console/u/0/developers/6647603857878876624/app/4972796721928960766/tracks/internal-testing) ve üretim 3.0.0+41. 42 yüklenmedi. Test işi başarıyla tamamlandıktan sonra ayrı yükleme işi WIF jetonu alamadı. Ana dal değişmedi. Yeni test katılım bağlantısı henüz yok. Gönderim öncesi AAB özetini doğrulayın.
+Telefonda mevcut oyunu silmeden güncelleyin. Seviye, XP ve rekoru kontrol edin. İlk parkurda kalibrasyon yapın, dört yönü ve duvarlı bir parkuru deneyin. Biraz uzun oynayıp gecikme ve ısınmayı gözleyin. Beşten az canla bir test reklamını tamamlayın, reklam içeriğine dokunmayın. Kapanışta ve yeniden açılışta aynı tek can artışını kontrol edin.
+
+## Ödül kontrolü açık
+
+[Ayrı SDK testi](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53065361191) başarısız. Örnek reklam yüklendi ve gösterildi. Son gözlemde Android AdActivity hâlâ öndeydi. 105 saniyelik pencerede kazanım bildirimi görülmedi, bakiye 0 → 0 ve kalıcı kayıt 0. Bu sonuç tamamlanmış bir reklamın karşılıksız kaldığını kanıtlamaz. Başarılı uçtan uca ödül ve devam doğrulaması açık. Ödül koşulu gevşetilmedi. [Test ekranları](https://github.com/ozgurkirtag/ten_sec_rush/actions/runs/53065361191/artifacts/18372315216) GitHub oturumu gerektirebilir.
+
+Çevrimdışı açılışta UMP 2 ağ hatası görüldü ve oyun açıldı. Bağlantı sağlanan örnek reklam denemelerinde banner ve ödüllü reklam yüklendi. Bu ölçüm gerçek kullanıcıların izin durumunu veya doluluk oranını belirlemez.

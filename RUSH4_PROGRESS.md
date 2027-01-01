@@ -1,3 +1,9 @@
+# 4.0.0+43 · published to internal only
+
+Signed 4f233ce. Verified main-only dispatch 7b2b681, run 53066136921. Play readback internal PUBLISHED 43, production PUBLISHED 41. See store/v4/QA.md for evidence and limitations. Do not promote the sample ads bundle. Blockers are device performance and motion controls plus unconfirmed SDK reward completion. Further release requires live units and a new build number above the highest Play code. No production submission.
+
+## Archived 42 record
+
 # 4.0.0+42 · internal only
 Branch rush-v4, rollback backup/pre-4-b527583. Production and internal last verified 41. Play delivery pending signed build and device smoke checks. Never promote this sample-ad build. No production or listing changes.
 Five classic games, Shuffle, dual Relax games, 50 tilt routes, wallet and tutorials in lib/main.dart, playfield.dart, relax.dart. Previous arcade engine retained only for historical test coverage. Local focused checks passed including physical route simulations across 50 layouts, random inputs and virtual endurance. Physical device, heat, actual ad display and user signoff pending.
