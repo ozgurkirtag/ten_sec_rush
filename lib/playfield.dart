@@ -84,7 +84,11 @@ extension Twin on RushState {
     label(title, 26),
     IconButton(onPressed: () => go('home'), icon: const Icon(Icons.close)),
   ]);
-  Widget adChoice(String text, VoidCallback onEarned) => TextButton.icon(
+  Widget adChoice(
+    String text,
+    VoidCallback onEarned, {
+    bool creditOnEarn = false,
+  }) => TextButton.icon(
     icon: Icon(
       ads.available
           ? Icons.ondemand_video_rounded
@@ -99,7 +103,7 @@ extension Twin on RushState {
                 wallet.ads++;
                 onEarned();
               }
-            });
+            }, creditOnEarn: creditOnEarn);
           }
         : null,
     label: Text(
@@ -321,7 +325,7 @@ extension Twin on RushState {
           adChoice(t('Reklam izle • +1 can', 'Watch ad • +1 life'), () {
             reward(0, gift: 1);
             refresh();
-          }),
+          }, creditOnEarn: true),
         meter(t('Günlük • +1 can', 'Daily • +1 life'), progress, 5, mint),
         meter(t('Haftalık • +2 can', 'Weekly • +2 lives'), weekly, 25, violet),
         Text(

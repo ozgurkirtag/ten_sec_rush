@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ten_sec_rush/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:ten_sec_rush/ads.dart';
@@ -40,6 +43,44 @@ class BreakStub extends Fake implements InterstitialAd {
 }
 
 void main() {
+  testWidgets(
+    'real life button persists one earned credit before dismissal and after restart',
+    (t) async {
+      SharedPreferences.setMockInitialValues({
+        'tr': false,
+        'sound': false,
+        'haptic': false,
+      });
+      await t.binding.setSurfaceSize(const Size(412, 1200));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final prefs = await SharedPreferences.getInstance();
+      await t.pumpWidget(Rush(prefs));
+      final s = t.state<RushState>(find.byType(Rush));
+      final ad = RewardStub();
+      s.ads.refresh = s.refresh;
+      s.ads.reward = ad;
+      s.refresh();
+      await t.pumpAndSettle();
+      final button = find.text('Watch ad • +1 life');
+      await t.ensureVisible(button);
+      await t.pumpAndSettle();
+      await t.tap(button);
+      expect(ad.shown, 1);
+      expect(s.wallet.lives, 0);
+      s.didChangeAppLifecycleState(AppLifecycleState.paused);
+      ad.earn(ad, RewardItem(1, 'life'));
+      ad.earn(ad, RewardItem(1, 'life'));
+      expect(s.restoreWallet().lives, 1);
+      expect(s.wallet.ads, 1);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 6));
+      await prefs.reload();
+      await t.pumpWidget(Rush(prefs));
+      expect(t.state<RushState>(find.byType(Rush)).wallet.lives, 1);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 6));
+    },
+  );
   test(
     'offline: unavailable, skipped, earned, duplicate and stale callbacks',
     () {

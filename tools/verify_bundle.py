@@ -24,7 +24,11 @@ with ZipFile(aab) as bundle:
         print("RUSH_CHECK sample units verified")
     if live:
         binary = bundle.read("base/lib/arm64-v8a/libapp.so")
-        assert all(unit.encode() in binary for unit in units)
+        for abi in (n for n in bundle.namelist() if n.endswith('/libapp.so')):
+            binary = bundle.read(abi)
+            assert all(unit.encode() in binary for unit in units)
+            assert b'ca-app-pub-3940256099942544/' not in binary
+            print("RUSH_CHECK live units only",abi)
 for file in Path("build/app/intermediates").rglob("AndroidManifest.xml"):
     if "release" not in str(file).lower():
         continue

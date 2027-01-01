@@ -18,7 +18,8 @@ while IFS= read -r line;do
 import re,xml.etree.ElementTree as E
 for node in E.parse('/tmp/ad.xml').iter('node'):
  a=node.attrib
- if a.get('content-desc','').lower() not in ('close','close ad','close video','close button') or a.get('clickable')!='true':continue
+ if a.get("text") or a.get("content-desc"): print("Sample UI",a.get("class"),(a.get("content-desc") or a.get("text"))[:58],a.get("bounds"),file=__import__("sys").stderr)
+ if a.get('content-desc','').lower() not in ('close','close ad','close video','close button','close advertisement','dismiss ad') or a.get('clickable')!='true':continue
  x,y,r,b=map(int,re.findall('[0-9]+',a['bounds']))
  if 0<r-x<230 and 0<b-y<230 and b<400:
   print((r+x)//2,(b+y)//2);break

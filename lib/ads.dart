@@ -61,7 +61,7 @@ class BreakAds {
     );
   }
 
-  void watch(VoidCallback proceed) {
+  void watch(VoidCallback proceed, {bool creditOnEarn = false}) {
     final ad = reward;
     if (ad == null || !available) return;
     final id = generation;
@@ -77,7 +77,7 @@ class BreakAds {
       relaxRounds = 0;
       lastBreak = clock.elapsed.inSeconds;
       prepareReward(id);
-      if (earned) proceed();
+      if (earned && !creditOnEarn) proceed();
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
@@ -90,8 +90,10 @@ class BreakAds {
     ad
         .show(
           onUserEarnedReward: (_, _) {
-            if (testing) debugPrint('SAMPLE earned');
+            if (earned || ended || closed || generation != id) return;
             earned = true;
+            if (testing) debugPrint('SAMPLE earned');
+            if (creditOnEarn) proceed();
           },
         )
         .catchError((Object _) {
