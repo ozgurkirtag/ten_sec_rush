@@ -1,0 +1,78 @@
+name: 10 Sec Rush verified internal 43
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Enter internal-43 for the approved signed test package
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency: rush-android
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1 && inputs.confirm == 'internal-43'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify immutable build and signed device comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          verify() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" | jq -e --arg sha "$2" --arg path ".github/workflows/$3" '.head_branch=="rush-v4" and .head_sha==$sha and .path==$path and .conclusion=="success" and .event=="workflow_dispatch" and .actor.login=="ozgurkirtag"'
+          }
+          verify 53009869446 4f233cea6eb93fea4c07cdf28a02fa1e272f9936 android-release.yml
+          verify 53065283212 36a8cfd844f6a8ee8a979c8be3d692968745993d internal39.yml
+  internal:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: b52758339da9b52b9e997673085beb6c3960347b
+          sparse-checkout: tools
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '53009869446'
+          name: rush-internal-43
+          path: signed
+      - name: Only the signed and tested digest
+        run: |
+          set -euo pipefail
+          echo '07ad9e03cc694d14adc4100d2545938278c40af620307979bab3b35857f2743a  signed/app-release.aab' | sha256sum -c -
+          jarsigner -verify signed/app-release.aab | grep 'jar verified'
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
+          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Internal only and verify Play tracks
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          UPDATE_PRIORITY: '2'
+        run: |
+          set -euo pipefail
+          python3 tools/play.py internal signed/app-release.aab 43
+          python3 tools/play.py check
+          python3 - <<'PY'
+          import json,os,urllib.request
+          for track in ['internal','production']:
+              url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.kirtagapps.tensecrush/tracks/'+track+'/releases'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['PLAY_TOKEN']})
+              with urllib.request.urlopen(req,timeout=45) as res:
+                  for r in json.load(res).get('releases',[]):
+                      print('TRACK',track,r.get('releaseLifecycleState'),[a['versionCode'] for a in r.get('activeArtifacts',[])])
+          PY
