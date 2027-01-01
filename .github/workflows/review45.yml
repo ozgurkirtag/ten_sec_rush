@@ -1,0 +1,78 @@
+name: Rush 4 production review 45
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Enter review-45 for 100% production and listings
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency: rush-android
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ozgurkirtag/ten_sec_rush' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && github.run_attempt == 1 && inputs.confirm == 'review-45'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify immutable build and signed device comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          verify() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" | jq -e --arg sha "$2" --arg path ".github/workflows/$3" '.head_branch=="main" and .head_sha==$sha and .path==$path and .conclusion=="success" and .event=="workflow_dispatch" and .actor.login=="ozgurkirtag"'
+          }
+          verify 53158701321 f7bfe39462e9e40653f0ef6860dca917e0475d42 android-release.yml
+          verify 53159704963 d77ec0516f73d7640f2bf2c6f4793a06d4b33053 offline45.yml
+          verify 53159544319 d77ec0516f73d7640f2bf2c6f4793a06d4b33053 emulator.yml
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: git diff --exit-code f7bfe39462e9e40653f0ef6860dca917e0475d42 HEAD -- lib android assets pubspec.yaml pubspec.lock store/v4/tr store/v4/en store/v4/icon.png store/v4/feature.png tools/play.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '53158701321'
+          name: rush-production-candidate-45
+          path: signed
+      - name: Only the signed and tested digest
+        run: |
+          set -euo pipefail
+          echo '7f07195d4f4f33ae8c267e7eca852ce6182f57021dbaeefa3aeb6aaf66882a9b  signed/app-release.aab' | sha256sum -c -
+          jarsigner -verify signed/app-release.aab | grep 'jar verified'
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/886880840300/locations/global/workloadIdentityPools/github-pool/providers/github
+          service_account: kirtag-play-publisher@kirtag-apps.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify Play edit and request production review
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          OPERATION: review
+        run: |
+          set -euo pipefail
+          python3 -u tools/submit45.py
+          python3 - <<'PY'
+          import json,os,urllib.request
+          for track in ['internal','production']:
+              url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.kirtagapps.tensecrush/tracks/'+track+'/releases'
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['PLAY_TOKEN']})
+              with urllib.request.urlopen(req,timeout=45) as res:
+                  for r in json.load(res).get('releases',[]):
+                      print('TRACK',track,r.get('releaseLifecycleState'),[a['versionCode'] for a in r.get('activeArtifacts',[])])
+          PY
