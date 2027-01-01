@@ -1,3 +1,5 @@
+See [Release 45](store/v4/RELEASE45.md) for the production submission and resolved SDK check. Earlier records below are historical.
+
 # 4.0.0+43 · published to internal only
 
 Signed 4f233ce. Verified main-only dispatch 7b2b681, run 53066136921. Play readback internal PUBLISHED 43, production PUBLISHED 41. See store/v4/QA.md for evidence and limitations. Do not promote the sample ads bundle. Blockers are device performance and motion controls plus unconfirmed SDK reward completion. Further release requires live units and a new build number above the highest Play code. No production submission.
